@@ -1,3 +1,4 @@
+import { SpeakersCard } from '../speakers/SpeakersCard.tsx';
 import { SyncCard } from '../sync/SyncCard.tsx';
 import { ConnectCard } from './ConnectCard.tsx';
 import { PasswordCard } from './PasswordCard.tsx';
@@ -9,6 +10,7 @@ export function SettingsPage() {
       <ConnectCard />
       <QuickConnectCard />
       <PasswordCard />
+      <SpeakersCard />
       <SyncCard />
     </>
   );

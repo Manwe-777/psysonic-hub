@@ -7,6 +7,7 @@ export const STORAGE = {
   libTab: 'libTab',
   albumSort: 'albumSort',
   syncOpen: 'psysonic-hub:syncOpen',
+  speakersOpen: 'psysonic-hub:speakersOpen',
   eqOpen: 'psysonic-hub:eqOpen',
 } as const;
 
@@ -29,6 +30,8 @@ export const LANGUAGES = [
   ['zh', '简体中文'],
 ] as const;
 
+/** While the speaker settings are open, the list of speakers found refreshes this often. */
+export const SPEAKER_POLL_MS = 5000;
 /** Reconnect after 1, 2, 4, 8 s ... capped at 15 s. */
 export const RECONNECT_MAX_MS = 15_000;
 /** While a slider is dragged, at most one volume command per this many ms. */
