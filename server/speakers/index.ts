@@ -6,6 +6,7 @@ import dgram from 'node:dgram';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import type { SpeakerStatus } from '../../shared/protocol.ts';
 import type { createHub } from '../core.ts';
 import type { createLibrary } from '../library.ts';
 import { createSpeakerPlayer, type SpeakerPlayer } from './player.ts';
@@ -28,21 +29,6 @@ export interface SpeakerSettings {
   hubUrl: string;
   /** Speakers to look for directly: an IP address or host name, or the link to a device description. */
   hosts: string[];
-}
-
-export interface SpeakerInfo {
-  id: string;
-  name: string;
-  label: string;
-  model: string;
-  address: string;
-  playing: boolean;
-}
-
-export interface SpeakerStatus extends Omit<SpeakerSettings, 'password'> {
-  hasPassword: boolean;
-  error: string | null;
-  speakers: SpeakerInfo[];
 }
 
 const EMPTY: SpeakerSettings = { enabled: false, url: '', user: '', password: '', appUrl: '', hubUrl: '', hosts: [] };

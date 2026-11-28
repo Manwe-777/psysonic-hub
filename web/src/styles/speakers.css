@@ -1,0 +1,84 @@
+/* network speakers (settings) */
+.speakers-intro {
+  margin: 10px 0 4px;
+}
+.text-field {
+  margin-top: 14px;
+}
+.text-field .hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  outline: none;
+  resize: vertical;
+}
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.speaker-advanced {
+  margin-top: 16px;
+}
+.speaker-advanced > summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+.speaker-list {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.speaker-list h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.speaker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.speaker-row > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--text-2);
+}
+.speaker-row .t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.speaker-row .n {
+  font-weight: 650;
+}
+.speaker-row .label,
+.speaker-row .d {
+  color: var(--muted);
+  font-weight: 400;
+}
+.speaker-row .d {
+  font-size: 13px;
+}
+.speaker-row .chip {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}

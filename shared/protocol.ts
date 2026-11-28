@@ -125,6 +125,30 @@ export interface SyncCategory {
 }
 
 export type SyncConfig = Record<string, boolean>;
+
+/** A network speaker the hub found (shown in Settings). */
+export interface SpeakerInfo {
+  id: string;
+  name: string;
+  /** The brand or protocol shown in brackets, e.g. `WiiM` or `DLNA`. */
+  label: string;
+  model: string;
+  address: string;
+  playing: boolean;
+}
+
+/** `GET /settings/speakers`: the speaker settings (never the password) and the speakers found. */
+export interface SpeakerStatus {
+  enabled: boolean;
+  url: string;
+  user: string;
+  hasPassword: boolean;
+  appUrl: string;
+  hubUrl: string;
+  hosts: string[];
+  error: string | null;
+  speakers: SpeakerInfo[];
+}
 export type SharedSettings = Record<string, Record<string, unknown>>;
 
 // ---- messages from the hub ----

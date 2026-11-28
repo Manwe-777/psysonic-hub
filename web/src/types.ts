@@ -25,3 +25,13 @@ export interface TokenInfo {
   /** 'env' = set by HUB_TOKEN on the server (cannot be regenerated from the page). */
   source: 'env' | 'generated';
 }
+/** The speaker settings as edited on the page (addresses one per line). */
+export interface SpeakerForm {
+  enabled: boolean;
+  url: string;
+  user: string;
+  password: string;
+  appUrl: string;
+  hubUrl: string;
+  hosts: string;
+}
