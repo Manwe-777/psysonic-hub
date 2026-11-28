@@ -10,9 +10,10 @@ The hub is a small relay for **one person's own devices**. It stores no music-se
 
 - the current playback state of the playing device (title, artist, position, volume...) and its current cover image, in memory only;
 - the shared settings categories you switched on, in `/data/settings.json`;
-- login sessions, in memory only.
+- login sessions, in memory only;
+- only when network speakers are switched on: the music server address, user name and password they play with, in `/data/speakers.json` (mode `600`).
 
-Whoever has `HUB_TOKEN` (or a web login) is treated as **you**: they can see what is playing, control every connected device, and change the shared settings. They cannot reach your music server or its files through the hub. The worst realistic outcome of a leaked token is therefore someone controlling your playback and seeing track titles, and a denial of service; rotate the token if it leaks (see below).
+Whoever has `HUB_TOKEN` (or a web login) is treated as **you**: they can see what is playing, control every connected device, and change the shared settings. They cannot reach your music server or its files through the hub, except, while network speakers are switched on, the way a speaker can: browse the library, play to a speaker, and save the play queue of the account entered for speakers. The password itself is never sent back. The worst realistic outcome of a leaked token is therefore someone controlling your playback and seeing track titles, and a denial of service; rotate the token if it leaks (see below).
 
 The hub is built for a home network or a VPN, optionally behind an HTTPS reverse proxy. It is not designed to be hammered from the open internet.
 
@@ -55,6 +56,8 @@ The hub is built for a home network or a VPN, optionally behind an HTTPS reverse
 6. Rotate on suspicion: change `HUB_TOKEN` (and the API tokens), restart the hub, update each app. Restarting also signs out every web session.
 
 ## Known limitations
+
+- Network speakers: the music server password is stored on the hub (it signs requests with it), so use the account you use in Psysonic and keep the data volume private. Speakers get audio and artwork through random links (`/speakers/stream/...`, valid for 12 hours) that need no sign-in, because speakers cannot sign in; anyone who sees such a link on your network can fetch that one track. The hub only sends control requests to the address a speaker's description came from.
 
 - One shared device token: it cannot be revoked per device.
 - The Psysonic apps keep the hub token in their local settings, like their other settings; it will move to the apps' credential storage when that is improved.

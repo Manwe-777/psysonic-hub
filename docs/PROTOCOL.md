@@ -8,7 +8,7 @@ The first message must be `hello` within 5 seconds:
 
 `{ "t": "hello", "v": 1, "token": "...", "deviceId": "desk-1a2b", "name": "Psysonic Desktop", "kind": "desktop" }`
 
-- `kind` is `desktop`, `phone`, `tv` or `web`. A `web` device is a remote: it can control players but is not one itself.
+- `kind` is `desktop`, `phone`, `tv` or `web`. A `web` device is a remote: it can control players but is not one itself. The hub's own network speakers are players of kind `speaker` (an app cannot claim that kind; it is treated as `desktop`).
 - The web page authenticates with its login session cookie instead of a token and is always treated as `web`.
 - `deviceId`: 4 to 64 characters of letters, digits, `_` and `-`.
 - Google Cast receivers: a phone announces each receiver it can cast to as a device of its own (its own connection and `deviceId`, `kind: "phone"`), with `castFrom` (the phone's name, up to 60 characters) and `castId`. Such a device is never group-capable and becomes the active one only once it reports playing. When the phone stops casting it sends `cast-ended`.

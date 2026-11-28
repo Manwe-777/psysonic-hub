@@ -41,9 +41,10 @@ The hub is a small service you run yourself, in one Docker container. Psysonic w
 - **Hand over playback** between your devices, with the queue and the position.
 - **Remote control** from the hub's web page on any phone or browser. It installs as an app on Android and iOS.
 - **Shared settings** such as playback, equalizer and appearance, only the parts you switch on.
+- **Network speakers:** WiiM and other UPnP/DLNA speakers on your network show up as players next to your apps.
 - **Home Assistant and automations** through a REST API.
 
-The hub never plays audio, never talks to your music server and stores no passwords for it.
+The hub never plays audio, never talks to your music server and stores no passwords for it. The one exception is [network speakers](docs/SPEAKERS.md), which you switch on yourself.
 
 ## Quick start
 
@@ -67,6 +68,7 @@ docker compose up -d
 
 - [All settings](docs/CONFIGURATION.md)
 - [Using the hub outside your home network](docs/REVERSE-PROXY.md): HTTPS reverse proxy or VPN
+- [Network speakers](docs/SPEAKERS.md): WiiM and other UPnP/DLNA speakers, and finding them from Docker
 - [REST API for Home Assistant and scripts](docs/API.md)
 - [Security](SECURITY.md) and how to report a vulnerability
 - [Contributing](CONTRIBUTING.md) and [what is planned](docs/ROADMAP.md)

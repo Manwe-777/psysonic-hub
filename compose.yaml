@@ -5,6 +5,9 @@ services:
     container_name: psysonic-hub
     restart: unless-stopped
     env_file: .env
+    # For network speakers (WiiM, UPnP/DLNA), use the host network instead of "ports:"
+    # so the hub can find them (see README.md, Network speakers):
+    # network_mode: host
     ports:
       - "5533:5533"
     volumes:

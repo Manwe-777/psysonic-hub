@@ -16,6 +16,8 @@ Send `Authorization: Bearer <token>`.
 
 The device token itself is read and regenerated at `/settings/token` (`GET`, and `POST` to regenerate), for the web page's Settings. It accepts the web login session or the device token, never the API tokens; regenerating disconnects every device signed in with the old token, and answers `409 token_from_env` when `HUB_TOKEN` sets it.
 
+Network speakers are set up at `/settings/speakers`, with the same access as `/settings/token`. `GET` returns `{ enabled, url, user, hasPassword, appUrl, hubUrl, hosts, error, speakers }` (never the password); `POST` with those fields (and `password`, empty to keep the saved one) checks the login with the music server and saves it, answering `400` with `unauthorized`, `unreachable`, `not_subsonic`, `bad_url` and the like when it cannot; `POST {"search": true}` looks for speakers again. Speakers are players of kind `speaker` in `/api/state` and `/api/devices`.
+
 Errors are JSON: `{"error": "<code>"}` with the usual status (400, 401, 403, 404, 409, 413, 429).
 
 ## Read
