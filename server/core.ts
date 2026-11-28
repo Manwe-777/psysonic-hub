@@ -218,7 +218,7 @@ export function createHub({ dataDir = '', maxDevices = 16, serverCheck = true, y
       castId: castSource && typeof castId === 'string' && /^[0-9a-f]{32}$/.test(castId) ? castId : undefined,
       ws,
       name: String(name || 'Unknown').slice(0, 40),
-      kind: kind === 'phone' || kind === 'tv' || kind === 'web' ? kind : 'desktop',
+      kind: kind === 'phone' || kind === 'tv' || kind === 'web' || kind === 'speaker' ? kind : 'desktop',
       server: cleanServerKeys(server),
       state: null, // the latest state THIS device reported (relative REST commands start from it)
       queue: null, // the latest queue window THIS device reported

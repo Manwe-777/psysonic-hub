@@ -21,6 +21,8 @@ export interface Config {
   maxConnections: number;
   maxConnectionsPerIp: number;
   publicUrl: string;
+  speakerMulticast: boolean;
+  speakerSearchMs: number;
 }
 
 /** A secret from NAME, or from the file named by NAME_FILE (Docker/Kubernetes secrets). */
@@ -78,6 +80,8 @@ export function loadConfig(env: Env = process.env): { cfg: Config; errors: strin
     maxConnections: whole(env, 'HUB_MAX_CONNECTIONS', 64, 1, 100000, errors),
     maxConnectionsPerIp: whole(env, 'HUB_MAX_CONNECTIONS_PER_IP', 16, 1, 10000, errors),
     publicUrl: (env.HUB_PUBLIC_URL || '').replace(/\/+$/, ''), // makes cover_url absolute in /api/state
+    speakerMulticast: env.HUB_SPEAKER_DISCOVERY !== 'off', // off = only the speaker addresses entered in Settings
+    speakerSearchMs: whole(env, 'HUB_SPEAKER_SEARCH_MS', 30000, 1000, 600000, errors), // how often to look for speakers
   };
   // Without HUB_TOKEN the hub generates one (see tokens.ts); a token you set must be long enough.
   if (cfg.token && cfg.token.length < 16) errors.push('HUB_TOKEN must be at least 16 characters.');
