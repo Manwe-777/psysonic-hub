@@ -23,6 +23,7 @@ npm run dev:web                   # the web remote with hot reload, talking to t
 - `web/` is the web remote: React and TypeScript, built with Vite, styled with Psysonic's theme tokens.
 - `shared/protocol.ts` holds the message types both use; the wire protocol is described in [docs/PROTOCOL.md](docs/PROTOCOL.md), the REST API in [docs/API.md](docs/API.md).
 - `tools/remote.ts` is a tiny command-line remote and `tools/fakeplayer.ts` a fake second player, handy for trying things without another device.
+- `tools/fakespeaker.ts` is a pretend UPnP speaker (it answers SSDP searches) and `tools/fakesubsonic.ts` a pretend music server, for trying network speakers without either.
 
 ## Checks
 

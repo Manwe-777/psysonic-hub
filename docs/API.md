@@ -18,6 +18,8 @@ The device token itself is read and regenerated at `/settings/token` (`GET`, and
 
 The web password is shown and changed at `/settings/password`, also for the web page's Settings and never with the API tokens. `GET` says who signs in and where the password comes from. `POST {current, next}` changes it; only the signed-in page may do that, and a wrong `current` counts towards the lockout. It answers `403 wrong_password`, `400 password_too_short` (12+ characters), `password_too_long`, `password_too_common` or `password_same_as_token`, and `409 no_data_dir` without a data dir. Every other login session ends. Without a password (token mode) the device token may `POST {user, next}` once to set the first one.
 
+Network speakers are set up at `/settings/speakers`, with the same access as `/settings/token`. `GET` returns `{ enabled, url, user, hasPassword, appUrl, hubUrl, hosts, error, speakers }` (never the password); `POST` with those fields (and `password`, empty to keep the saved one) checks the login with the music server and saves it, answering `400` with `unauthorized`, `unreachable`, `not_subsonic`, `bad_url` and the like when it cannot; `POST {"search": true}` looks for speakers again. Speakers are players of kind `speaker` in `/api/state` and `/api/devices`.
+
 Errors are JSON: `{"error": "<code>"}` with the usual status (400, 401, 403, 404, 409, 413, 429).
 
 ## Read
