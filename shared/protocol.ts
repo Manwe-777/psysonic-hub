@@ -3,7 +3,8 @@
 
 export const PROTOCOL = 1;
 
-export type DeviceKind = 'desktop' | 'phone' | 'tv' | 'web';
+/** `speaker`: a network speaker (UPnP/DLNA, e.g. WiiM) the hub itself plays on. */
+export type DeviceKind = 'desktop' | 'phone' | 'tv' | 'web' | 'speaker';
 export type RepeatMode = 'off' | 'all' | 'one';
 
 export interface Device {

@@ -16,6 +16,8 @@ import { baseHeaders, BRAND_CSP, readJson, sendJson, setSecureCheck } from './ht
 import { createLibrary } from './library.ts';
 import { createPasswordSettings } from './passwordSettings.ts';
 import { createQuickConnect } from './quickConnect.ts';
+import { createSpeakers } from './speakers/index.ts';
+import { createStreams } from './speakers/streams.ts';
 import { loadStaticFiles } from './static.ts';
 import { createDeviceToken } from './tokens.ts';
 import { createUpdateCheck } from './updateCheck.ts';
@@ -79,6 +81,10 @@ createUpdateCheck({
     hub.setUpdate(info);
   },
 }).start();
+const streams = createStreams();
+const speakers = createSpeakers({
+  hub, library, streams, dataDir: cfg.dataDir, port: cfg.port, multicast: cfg.speakerMulticast, searchMs: cfg.speakerSearchMs,
+});
 
 const HELLO_TIMEOUT_MS = 5000;
 const PING_MS = 30000;
@@ -136,6 +142,8 @@ const server = http.createServer(async (req, res) => {
       return res.end(MANIFEST);
     }
     if (req.method === 'GET' && route === '/health') return sendJson(res, 200, { ok: true, protocol: PROTOCOL, version: VERSION });
+    // Audio and artwork for speakers: the random ticket in the path is the only key (speakers cannot sign in).
+    if (await streams.handle(req, res, route)) return;
 
     // ---- web login ----
     if (route === '/auth/config' && req.method === 'GET') return sendJson(res, 200, { mode: auth.mode() });
@@ -146,6 +154,7 @@ const server = http.createServer(async (req, res) => {
     if (route === '/settings/token') return handleTokenSettings(req, res);
     // ---- settings: the web login's password (see passwordSettings.ts) ----
     if (route === '/settings/password') return await passwordSettings(req, res);
+    if (route === '/settings/speakers') return handleSpeakerSettings(req, res);
 
     if (route.startsWith('/auth/') && req.method === 'POST') {
       // Only this site's own page may sign in or out (no cross-site form posts).
@@ -182,27 +191,40 @@ const server = http.createServer(async (req, res) => {
 });
 
 /**
+ * Who may use the settings routes: the web login session or the device token itself (token mode),
+ * never the API tokens. Answers the request itself and returns false when the caller may not.
+ */
+function settingsAllowed(req: http.IncomingMessage, res: http.ServerResponse): boolean {
+  const deny = (status: number, error: string, headers?: Record<string, string>) => {
+    sendJson(res, status, { error }, headers);
+    return false;
+  };
+  if (req.method !== 'GET' && req.method !== 'POST') return deny(405, 'method_not_allowed');
+  const wait = auth.blockedFor(req);
+  if (wait) return deny(429, 'too_many_failed_attempts', { 'retry-after': String(wait) });
+  const bearer = /^Bearer\s+(.+)$/i.exec(String(req.headers.authorization || ''))?.[1];
+  const bySession = !bearer && !!auth.sessionFromReq(req);
+  if (!bySession && !(bearer && auth.tokenOk(bearer))) {
+    if (bearer) auth.penalize(req, 9);
+    return deny(401, 'unauthorized');
+  }
+  if (req.method === 'POST' && bySession) {
+    // A cookie travels with cross-site requests: only this site's own page may change settings.
+    const same = auth.sameSitePost(req);
+    if (!same.ok) return deny(same.status, same.status === 415 ? 'json_required' : 'cross_site_request');
+  }
+  return true;
+}
+
+/**
  * GET: the device token and whether it can be regenerated. POST: regenerate it; every device that
  * signed in with the old token is disconnected. Allowed for the web login session or the device token
  * itself (token mode), never for the API tokens.
  */
 function handleTokenSettings(req: http.IncomingMessage, res: http.ServerResponse) {
-  if (req.method !== 'GET' && req.method !== 'POST') return sendJson(res, 405, { error: 'method_not_allowed' });
-  const wait = auth.blockedFor(req);
-  if (wait) return sendJson(res, 429, { error: 'too_many_failed_attempts' }, { 'retry-after': String(wait) });
-  const bearer = /^Bearer\s+(.+)$/i.exec(String(req.headers.authorization || ''))?.[1];
-  const bySession = !bearer && !!auth.sessionFromReq(req);
-  if (!bySession && !(bearer && auth.tokenOk(bearer))) {
-    if (bearer) auth.penalize(req, 9);
-    return sendJson(res, 401, { error: 'unauthorized' });
-  }
+  if (!settingsAllowed(req, res)) return;
   if (req.method === 'GET') {
     return sendJson(res, 200, { token: deviceToken.get(), source: deviceToken.source });
-  }
-  if (bySession) {
-    // A cookie travels with cross-site requests: only this site's own page may regenerate.
-    const same = auth.sameSitePost(req);
-    if (!same.ok) return sendJson(res, same.status, { error: same.status === 415 ? 'json_required' : 'cross_site_request' });
   }
   if (deviceToken.source === 'env') return sendJson(res, 409, { error: 'token_from_env' });
   const token = deviceToken.regenerate();
@@ -271,6 +293,20 @@ async function handleQuickConnect(req: http.IncomingMessage, res: http.ServerRes
   return sendJson(res, 200, step === 'approve' ? { ok: true, ...found } : found, extra);
 }
 
+/** GET: the speaker settings (never the password) and the speakers found. POST: save them, or `{ search: true }`. */
+async function handleSpeakerSettings(req: http.IncomingMessage, res: http.ServerResponse) {
+  if (!settingsAllowed(req, res)) return;
+  if (req.method === 'GET') return sendJson(res, 200, speakers.status());
+  let body;
+  try { body = await readJson(req, 8 * 1024); } catch { return sendJson(res, 400, { error: 'bad_json' }); }
+  if (body.search === true) {
+    speakers.search();
+    return sendJson(res, 200, speakers.status());
+  }
+  const out = await speakers.configure(body);
+  return sendJson(res, out.status, out.body);
+}
+
 // Slow-loris protection: a request must arrive promptly, idle connections are dropped.
 server.headersTimeout = 10_000;
 server.requestTimeout = 15_000;
@@ -337,7 +373,8 @@ wss.on('connection', (ws, req) => {
         return ws.close(4005, 'unauthorized');
       }
       if (typeof m.deviceId !== 'string' || !/^[\w-]{4,64}$/.test(m.deviceId)) return ws.close(4006, 'bad deviceId');
-      const kind = !byToken ? 'web' : m.kind; // a session login is always a web remote
+      // A session login is always a web remote; only the hub's own speakers are `speaker`s.
+      const kind = !byToken ? 'web' : m.kind === 'speaker' ? 'desktop' : m.kind;
       const joined = hub.join(m.deviceId, { ws, name: m.name, kind, castFrom: m.castFrom, castId: m.castId, groupCapable: m.groupCapable === true, server: m.server, serverName: m.serverName });
       if (joined.error) return ws.close(4007, joined.error);
       clearTimeout(helloTimer);
@@ -429,6 +466,7 @@ setInterval(() => {
 function shutdown(signal: string) {
   console.log(`${signal}: shutting down`);
   for (const c of wss.clients) c.close(1001, 'server stopping');
+  void speakers.stop();
   server.close(() => process.exit(0));
   server.closeAllConnections?.();
   setTimeout(() => process.exit(0), 3000).unref();

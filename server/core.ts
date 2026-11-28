@@ -350,7 +350,7 @@ export function createHub({
       castId: castSource && typeof castId === 'string' && /^[0-9a-f]{32}$/.test(castId) ? castId : undefined,
       ws,
       name: String(name || 'Unknown').slice(0, 40),
-      kind: kind === 'phone' || kind === 'tv' || kind === 'web' ? kind : 'desktop',
+      kind: kind === 'phone' || kind === 'tv' || kind === 'web' || kind === 'speaker' ? kind : 'desktop',
       server: cleanServerKeys(server),
       serverName: cleanServerName(serverName),
       state: null, // the latest state THIS device reported (relative REST commands start from it)
