@@ -7,6 +7,7 @@ export const STORAGE = {
   libTab: 'libTab',
   albumSort: 'albumSort',
   syncOpen: 'psysonic-hub:syncOpen',
+  eqOpen: 'psysonic-hub:eqOpen',
 } as const;
 
 export const LANGUAGES = [
@@ -58,3 +59,25 @@ export const ALBUM_SORT_LABELS: Record<(typeof ALBUM_SORTS)[number], string> = {
   starred: 'library.sort.starred',
 };
 export const LIBRARY_TABS = ['albums', 'artists', 'playlists'] as const;
+
+/** The equalizer's bands, as players report them (Psysonic's 10 bands). */
+export const EQ_BANDS = ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'] as const;
+export const EQ_GAIN_MAX = 12;
+export const EQ_PRE_GAIN_MIN = -30;
+export const EQ_PRE_GAIN_MAX = 6;
+export const EQ_STEP = 0.5;
+/** While an equalizer slider is dragged, at most one command per this many ms. */
+export const EQ_THROTTLE_MS = 100;
+/** Psysonic's built-in presets. */
+export const EQ_PRESETS: readonly { name: string; gains: readonly number[] }[] = [
+  { name: 'Flat', gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+  { name: 'Bass Boost', gains: [6, 5, 4, 2, 0, 0, 0, 0, 0, 0] },
+  { name: 'Treble Boost', gains: [0, 0, 0, 0, 0, 0, 2, 3, 4, 5] },
+  { name: 'Rock', gains: [4, 3, 1, 0, -1, -1, 1, 3, 4, 4] },
+  { name: 'Pop', gains: [-2, -1, 0, 2, 4, 4, 2, 0, -1, -2] },
+  { name: 'Jazz', gains: [4, 3, 1, 2, -1, -1, 0, 1, 2, 3] },
+  { name: 'Classical', gains: [5, 4, 3, 2, -2, -2, 0, 2, 3, 4] },
+  { name: 'Electronic', gains: [5, 4, 1, 0, -2, 1, 1, 2, 4, 5] },
+  { name: 'Vocal', gains: [-2, -2, 0, 3, 5, 5, 3, 1, -1, -2] },
+  { name: 'Acoustic', gains: [3, 2, 2, 2, 0, 0, 1, 2, 2, 3] },
+];
