@@ -265,7 +265,7 @@ async function handleSpeakerSettings(req: http.IncomingMessage, res: http.Server
   let body;
   try { body = await readJson(req, 8 * 1024); } catch { return sendJson(res, 400, { error: 'bad_json' }); }
   if (body.search === true) {
-    speakers.search();
+    await speakers.search();
     return sendJson(res, 200, speakers.status());
   }
   const out = await speakers.configure(body);

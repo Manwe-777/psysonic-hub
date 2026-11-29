@@ -9,6 +9,7 @@ import path from 'node:path';
 
 import WebSocket from 'ws';
 
+import { hostState, NO_ANSWER_AFTER_MS } from '../server/speakers/hosts.ts';
 import { cleanSettings } from '../server/speakers/index.ts';
 import { streamPathOf } from '../server/speakers/player.ts';
 import { SpeakerQueue } from '../server/speakers/queue.ts';
@@ -139,6 +140,28 @@ const ids = (q: SpeakerQueue) => q.songs.map((s) => s.id);
   }
   assert.equal(speakerKeys.includes(serverKey('192.168.1.6:4533', 'alice')), false, 'another server does not match');
   assert.equal(speakerKeys.includes(serverKey('192.168.1.5:4533', 'bob')), false, 'another account does not match');
+  // What answered at each address entered by hand.
+  const facts = {
+    speakers: [
+      { name: 'Living Room', location: 'http://10.0.0.5:49152/description.xml', online: true },
+      { name: 'Kitchen', location: 'http://10.0.0.4/d.xml', online: false },
+    ],
+    answered: new Map([['10.0.0.6', 'http://10.0.0.6:8080/dev.xml'], ['10.0.0.7', 'http://10.0.0.7/tv.xml']]),
+    failed: new Map<string, 'no_answer' | 'not_speaker'>([['http://10.0.0.7/tv.xml', 'not_speaker'], ['http://10.0.0.8/gone.xml', 'no_answer']]),
+    resolved: new Map([['wiim.local', '10.0.0.5']]),
+    searchedFor: NO_ANSWER_AFTER_MS + 1,
+  };
+  assert.deepEqual(hostState('10.0.0.5', facts), { address: '10.0.0.5', state: 'found', speaker: 'Living Room' });
+  assert.equal(hostState('wiim.local', facts).state, 'found', 'a host name counts by the address it stands for');
+  assert.equal(hostState('http://10.0.0.5:49152/description.xml', facts).state, 'found');
+  assert.deepEqual(hostState('10.0.0.4', facts), { address: '10.0.0.4', state: 'no_answer', speaker: 'Kitchen' }, 'a speaker that stopped answering');
+  assert.equal(hostState('10.0.0.6', facts).state, 'looking', 'it answered and its description is being read');
+  assert.equal(hostState('10.0.0.7', facts).state, 'not_speaker', 'something answered, but it is no speaker');
+  assert.equal(hostState('http://10.0.0.8/gone.xml', facts).state, 'no_answer');
+  assert.equal(hostState('10.0.0.9', facts).state, 'no_answer', 'nothing answered a while after the search');
+  assert.equal(hostState('10.0.0.9', { ...facts, searchedFor: 1000 }).state, 'looking', 'right after the search it is too early to say');
+  assert.equal(hostState('10.0.0.9', { ...facts, searchedFor: null }).state, 'looking');
+
   assert.deepEqual(addressForms('music.example.com:4533/nd/'), ['music.example.com:4533/nd/', 'https://music.example.com:4533/nd', 'http://music.example.com:4533/nd', 'music.example.com:4533/nd']);
 }
 
@@ -218,6 +241,18 @@ const receiver = devices.find((d) => d.name === 'Old Receiver (DLNA)');
 assert.ok(wiim && receiver, JSON.stringify(devices));
 assert.ok(wiim.server.includes(keys[0]), 'a speaker counts as the music server + account of its login');
 assert.equal((await settings()).body.speakers.length, 2);
+
+// The settings show how the connections are doing: the music server login and what answered where.
+const connection = await until('the login was checked', async () => {
+  const c = (await settings()).body.connection;
+  return c.server.state === 'ok' && c;
+});
+assert.equal(connection.server.name, 'navidrome');
+assert.equal(connection.server.version, '0.58.0');
+assert.ok(connection.server.checkedAgo !== null && connection.server.checkedAgo < 60);
+assert.equal(connection.search.multicast, false);
+assert.deepEqual(connection.hosts.map((h) => [h.state, h.speaker]), [['found', 'Living Room'], ['found', 'Old Receiver']]);
+assert.ok((await settings()).body.speakers.every((x) => x.online), 'both speakers answer');
 
 // An app with the server address typed without http:// shares the speakers' account; an app on
 // another account is named in the settings, since playback cannot move between it and the speakers.
@@ -344,6 +379,20 @@ await until('the hub sees the speaker is no longer ours', () => {
   const s = last(remote, 'state')?.state;
   return s?.from === receiver.id && s.playing === false;
 }, 10_000);
+
+// A password changed on the music server shows at the next check ("Check now" checks at once).
+music.setPassword('changed');
+const failedCheck = (await settings({ search: true })).body.connection.server;
+assert.deepEqual([failedCheck.state, failedCheck.error], ['error', 'unauthorized']);
+music.setPassword('demo-password');
+
+// An address where nothing answers is reported as such.
+await settings({ ...login, hosts: [speaker.location, '127.0.0.9'] });
+const silent = await until('nothing answered at 127.0.0.9', async () => {
+  const h = (await settings()).body.connection.hosts.find((x) => x.address === '127.0.0.9');
+  return h?.state === 'no_answer' && h;
+});
+assert.equal(silent.speaker, undefined);
 
 // Switching speakers off takes them off the hub.
 const off = await settings({ enabled: false });

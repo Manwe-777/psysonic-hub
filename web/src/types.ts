@@ -35,3 +35,21 @@ export interface SpeakerForm {
   hubUrl: string;
   hosts: string;
 }
+
+/** The colour of a status dot: fine, worth a look, broken, or not known yet. */
+export type StatusTone = 'ok' | 'warn' | 'error' | 'idle';
+
+/** One line of the speaker status. Keys are translation keys, with their parameters. */
+export interface StatusLine {
+  tone: StatusTone;
+  text: string;
+  params?: Record<string, string | number>;
+  /** Plain text shown after it, e.g. the server's name and version. */
+  note?: string;
+  detail?: string;
+  detailParams?: Record<string, string | number>;
+  /** Seconds since it was last checked; null when it never was. */
+  ago: number | null;
+  /** How to say the age, e.g. "Checked {{when}}". */
+  agoKey?: string;
+}

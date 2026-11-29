@@ -18,6 +18,7 @@
   --on-accent: #11111b;
   --danger: #f38ba8;
   --ok: #a6e3a1;
+  --warn: #f9e2af;
   --radius: 16px;
   --radius-sm: 10px;
 }
@@ -40,5 +41,6 @@
     --on-accent: #ffffff;
     --danger: #d20f39;
     --ok: #40a02b;
+    --warn: #df8e1d;
   }
 }

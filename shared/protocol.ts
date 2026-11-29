@@ -135,6 +135,28 @@ export interface SpeakerInfo {
   model: string;
   address: string;
   playing: boolean;
+  /** False once the speaker stopped answering (switched off, left the network). */
+  online: boolean;
+}
+
+/** What answered at an address entered under Advanced. */
+export type SpeakerHostState = 'looking' | 'found' | 'no_answer' | 'not_speaker';
+
+/** How the hub's connections for speakers are doing, for the Settings page. Ages are in seconds. */
+export interface SpeakerConnection {
+  /** The music server login: checked when saved, every minute, and on "Check now". */
+  server: {
+    state: 'off' | 'checking' | 'ok' | 'error';
+    /** Why it failed, like the save errors: `unauthorized`, `unreachable`, `not_subsonic`... */
+    error?: string;
+    /** The server's name and version, when it says (OpenSubsonic). */
+    name?: string;
+    version?: string;
+    checkedAgo: number | null;
+  };
+  /** The search for speakers: on the local network (multicast) and at the addresses entered. */
+  search: { multicast: boolean; everySec: number; lastAgo: number | null };
+  hosts: { address: string; state: SpeakerHostState; speaker?: string }[];
 }
 
 /** `GET /settings/speakers`: the speaker settings (never the password) and the speakers found. */
@@ -149,6 +171,7 @@ export interface SpeakerStatus {
   error: string | null;
   /** Connected apps on another music server address or account: playback cannot move between them and the speakers. */
   otherAccount: string[];
+  connection: SpeakerConnection;
   speakers: SpeakerInfo[];
 }
 export type SharedSettings = Record<string, Record<string, unknown>>;

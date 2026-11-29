@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import type { SpeakerStatus } from '../types.ts';
 import { speakerBody } from './speakerBody.ts';
 import { speakerForm } from './speakerForm.ts';
 
-const status = {
+const status: SpeakerStatus = {
   enabled: true,
   url: 'http://navidrome:4533',
   user: 'me',
@@ -13,6 +14,11 @@ const status = {
   hosts: ['192.168.1.20', 'http://192.168.1.21:49152/description.xml'],
   error: null,
   otherAccount: [],
+  connection: {
+    server: { state: 'ok', checkedAgo: 3 },
+    search: { multicast: true, everySec: 30, lastAgo: 5 },
+    hosts: [],
+  },
   speakers: [],
 };
 
