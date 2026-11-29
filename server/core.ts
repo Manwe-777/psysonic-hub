@@ -7,8 +7,9 @@ import path from 'node:path';
 
 import type { WebSocket } from 'ws';
 
-import type { Device, DeviceKind, PlayerState, QueueTrack, QueueWindow, RelayedState, RoomInfo, SyncCategory, UpdateInfo } from '../shared/protocol.ts';
+import type { Device, DeviceKind, PlayerEq, PlayerState, QueueTrack, QueueWindow, RelayedState, RoomInfo, SyncCategory, UpdateInfo } from '../shared/protocol.ts';
 import { PROTOCOL } from '../shared/protocol.ts';
+import { cleanEq, createEqMemory, sameEq } from './eq.ts';
 import type { Room } from './rooms.ts';
 import { cleanServerName, groupRooms, numberSameNames } from './rooms.ts';
 
@@ -29,6 +30,7 @@ interface DeviceEntry {
   serverName?: string;
   state: (PlayerState & { ts: number }) | null; // the latest state THIS device reported
   queue: QueueWindow | null; // the latest queue window THIS device reported
+  eq: PlayerEq | null; // the player's equalizer, when it reported one
 }
 interface Cover { trackId: string; mime: string; buf: Buffer; etag: string }
 /** A room's playback: its active device, the state that device reported and the cover it uploaded. */
@@ -192,6 +194,8 @@ export function createHub({
     if (s) broadcastRoom(roomId, { t: 'state', state: s, room: roomId }, exceptId);
   };
 
+  const eqMemory = createEqMemory(dataDir);
+
   // ---- shared settings (persisted when a data dir is set) ----
   const settingsFile = dataDir ? path.join(dataDir, 'settings.json') : '';
   const sharedSettings = nullObj<Json>();
@@ -304,6 +308,7 @@ export function createHub({
         id, name: d.name, kind: d.kind, active: shown && activeOf(id) === id, follower: shown && followers.has(id),
         groupCapable: capable.has(id), castFrom: d.castFrom, fixedVolume: volumeLocked(d) || undefined, server: d.server, room,
         connecting: castRetry?.to === id || undefined,
+        ...(d.eq ? { eq: d.eq } : {}),
       };
     });
   };
@@ -350,6 +355,7 @@ export function createHub({
       serverName: cleanServerName(serverName),
       state: null, // the latest state THIS device reported (relative REST commands start from it)
       queue: null, // the latest queue window THIS device reported
+      eq: null,
     };
     devices.set(id, entry);
     regroup();
@@ -486,6 +492,25 @@ export function createHub({
     events.emit('change', 'queue');
     return true;
   }
+  /**
+   * A player reported its equalizer. `init` = "this is what I start with": when the hub remembers
+   * another EQ for this player (it restarted with its default), the player is told to use that one.
+   */
+  function reportEq(id: string, raw: unknown, init: boolean) {
+    const d = devices.get(id);
+    const eq = cleanEq(raw);
+    if (!d || !eq || d.kind === 'web') return;
+    const remembered = eqMemory.get(id);
+    if (init && remembered) {
+      d.eq = remembered;
+      if (!sameEq(remembered, eq)) send(d.ws, { t: 'command', from: 'hub', action: 'eq', args: remembered });
+    } else {
+      d.eq = eq;
+      eqMemory.set(id, eq);
+    }
+    announceDevices();
+  }
+
   /** The active device of a room (the default room when none is named). */
   const activeDeviceId = (roomId = defaultRoom()) => {
     const a = roomId ? roomStates.get(roomId)?.activeId : null;
@@ -812,7 +837,7 @@ export function createHub({
   }
 
   function apiDevices(publicUrl = '', includePlayback = false) {
-    return deviceList().filter((d) => d.kind !== 'web').map(({ server: _server, ...d }) => {
+    return deviceList().filter((d) => d.kind !== 'web').map(({ server: _server, eq: _eq, ...d }) => {
       if (!includePlayback) return d;
       const device = devices.get(d.id);
       const state = d.follower ? roomStateOf(d.id).lastState : device?.state ?? null;
@@ -981,7 +1006,7 @@ export function createHub({
 
   return {
     events, CATALOG, deviceList, broadcast, send, setUpdate,
-    castEnded, selectOutput, join, leave, setServer, reportState, reportQueue, activeDeviceId, anyPlayer, roomPlayer, isPlayer, serverKeys, notify, command, transfer, yielded, takeoverFailed, relayToCompatible,
+    castEnded, selectOutput, join, leave, setServer, reportState, reportQueue, reportEq, activeDeviceId, anyPlayer, roomPlayer, isPlayer, serverKeys, notify, command, transfer, yielded, takeoverFailed, relayToCompatible,
     updateSettings, setSyncConfig, setCover, getCover, nowPlaying,
     snapshot, apiDevices, apiQueue, apiCommand, apiTransfer, resolveDevice, roomList, roomExists,
     relaySettings: (cat: string, value: unknown, fromId: string) => broadcast({ t: 'settings', category: cat, value }, fromId),
