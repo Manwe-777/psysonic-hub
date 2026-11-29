@@ -3,12 +3,15 @@
 // network and each one joins as a player; playing to one is handled by the hub (see player.ts).
 import crypto from 'node:crypto';
 import dgram from 'node:dgram';
+import dns from 'node:dns';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 
-import type { SpeakerStatus } from '../../shared/protocol.ts';
+import type { SpeakerConnection, SpeakerStatus } from '../../shared/protocol.ts';
 import type { createHub } from '../core.ts';
 import type { createLibrary } from '../library.ts';
+import { hostState } from './hosts.ts';
 import { createSpeakerPlayer, type SpeakerPlayer } from './player.ts';
 import { createDiscovery, type Found } from './ssdp.ts';
 import type { Streams } from './streams.ts';
@@ -37,6 +40,7 @@ const GONE_AFTER_MS = 3 * 60_000; // not seen and not answering for this long = 
 const RETRY_UNSUPPORTED_MS = 10 * 60_000;
 const MAX_HOSTS = 16;
 const MAX_SPEAKERS = 12;
+const SERVER_CHECK_MS = 60_000; // how often the music server login is checked while speakers are on
 
 const isHttpUrl = (v: unknown): v is string => {
   if (typeof v !== 'string' || v.length > 300) return false;
@@ -114,6 +118,35 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
   const looking = new Set<string>(); // descriptions being fetched
   const unsupported = new Map<string, number>(); // location -> when it turned out not to be a renderer
   const byLocation = new Map<string, string>(); // location -> UDN
+  // For the Settings page: how the music server login and the search are doing.
+  let server: Omit<SpeakerConnection['server'], 'checkedAgo'> & { checkedAt: number | null } = { state: 'off', checkedAt: null };
+  let serverTimer: NodeJS.Timeout | undefined;
+  const answered = new Map<string, string>(); // address that answered a search -> its description link
+  const failed = new Map<string, 'no_answer' | 'not_speaker'>(); // description link -> why it is no speaker
+  const resolved = new Map<string, string>(); // host name entered -> its address
+
+  /** Signs in to the music server (a ping) and remembers how that went. */
+  async function checkServer() {
+    const s = subsonic;
+    if (!s) return;
+    try {
+      const info = await s.ping();
+      if (s === subsonic) server = { state: 'ok', ...info, checkedAt: Date.now() };
+    } catch (e) {
+      if (s !== subsonic) return;
+      const code = e instanceof SubsonicError ? e.code : 'unreachable';
+      if (server.state !== 'error' || server.error !== code) console.warn(`[speakers] music server: ${code}`);
+      server = { state: 'error', error: code, checkedAt: Date.now() };
+    }
+  }
+
+  /** Host names entered under Advanced, looked up so an answer from their address is recognized. */
+  function resolveHosts() {
+    for (const h of settings.hosts) {
+      if (/^https?:\/\//i.test(h) || net.isIP(h.replace(/^\[|\]$/g, ''))) continue;
+      dns.promises.lookup(h).then((r) => resolved.set(h, r.address), () => resolved.delete(h));
+    }
+  }
 
   function save() {
     if (!file) return;
@@ -155,6 +188,7 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
   }
 
   async function onFound(f: Found) {
+    if (f.from) answered.set(f.from, f.location);
     const known = byLocation.get(f.location);
     if (known && speakers.has(known)) {
       speakers.get(known)!.seen = Date.now();
@@ -166,8 +200,10 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
       const info = await fetchDescription(f.location);
       if (!info) {
         unsupported.set(f.location, Date.now());
+        failed.set(f.location, 'not_speaker');
         return;
       }
+      failed.delete(f.location);
       const same = speakers.get(info.udn);
       if (same) {
         // The same speaker at a new address (it got a new IP): follow it.
@@ -177,6 +213,7 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
       await add(info);
     } catch {
       unsupported.set(f.location, Date.now());
+      failed.set(f.location, 'no_answer');
     } finally {
       looking.delete(f.location);
     }
@@ -207,6 +244,7 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
     const now = Date.now();
     for (const [udn, e] of speakers) if (now - e.seen > GONE_AFTER_MS && e.player.offline) void remove(udn);
     lookDirect();
+    resolveHosts();
   }
 
   function start() {
@@ -219,12 +257,22 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
       multicast,
     });
     lookDirect();
+    resolveHosts();
     sweepTimer = setInterval(sweep, searchMs);
     sweepTimer.unref();
+    server = { state: 'checking', checkedAt: null };
+    void checkServer();
+    serverTimer = setInterval(() => void checkServer(), SERVER_CHECK_MS);
+    serverTimer.unref();
   }
 
   async function stop() {
     clearInterval(sweepTimer);
+    clearInterval(serverTimer);
+    server = { state: 'off', checkedAt: null };
+    answered.clear();
+    failed.clear();
+    resolved.clear();
     discovery?.stop();
     discovery = null;
     subsonic = null;
@@ -254,6 +302,23 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
     return { status: 200, body: status() as unknown as Json };
   }
 
+  const ago = (at: number | null | undefined) => (at ? Math.max(0, Math.round((Date.now() - at) / 1000)) : null);
+
+  function connection(): SpeakerConnection {
+    const { checkedAt, ...check } = server;
+    const firstAt = discovery?.firstAt ?? null;
+    const facts = {
+      speakers: [...speakers.values()].map((e) => ({ name: e.info.name, location: e.info.location, online: !e.player.offline })),
+      answered, failed, resolved,
+      searchedFor: firstAt === null ? null : Date.now() - firstAt,
+    };
+    return {
+      server: { ...check, checkedAgo: ago(checkedAt) },
+      search: { multicast, everySec: Math.round(searchMs / 1000), lastAgo: ago(discovery?.lastAt) },
+      hosts: settings.hosts.map((h) => hostState(h, facts)),
+    };
+  }
+
   function status(): SpeakerStatus {
     const { password, ...rest } = settings;
     return {
@@ -261,13 +326,22 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
       hasPassword: !!password,
       error,
       otherAccount: subsonic ? hub.appsOnOtherAccount(subsonic.serverKeys(settings.appUrl)) : [],
+      connection: connection(),
       speakers: [...speakers.values()].map((e) => ({
         id: e.player.id, name: e.info.name, label: e.label, model: [e.info.manufacturer, e.info.model].filter(Boolean).join(' '),
-        address: new URL(e.info.location).host, playing: e.player.playing,
+        address: new URL(e.info.location).host, playing: e.player.playing, online: !e.player.offline,
       })),
     };
   }
 
   start();
-  return { configure, status, stop, search: () => { discovery?.search(); lookDirect(); } };
+  /** "Check now": search again and check the music server login (answers once the check is done). */
+  async function checkNow() {
+    discovery?.search();
+    lookDirect();
+    resolveHosts();
+    await checkServer();
+  }
+
+  return { configure, status, stop, search: checkNow };
 }

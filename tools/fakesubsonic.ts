@@ -26,7 +26,7 @@ function png(r: number, g: number, b: number, w = 64): Buffer {
 
 export function createFakeSubsonic(o: FakeSubsonicOptions) {
   const user = o.user ?? 'demo';
-  const password = o.password ?? 'demo-password';
+  let password = o.password ?? 'demo-password';
   const sec = o.trackSec ?? 30;
   const albums = [
     { id: 'al-1', name: 'Northern Lights', artist: 'The Fakes', artistId: 'ar-1', coverArt: 'al-1', year: 2021 },
@@ -47,7 +47,7 @@ export function createFakeSubsonic(o: FakeSubsonicOptions) {
 
   const ok = (res: http.ServerResponse, body: Record<string, unknown> = {}) => {
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ 'subsonic-response': { status: 'ok', version: '1.16.1', ...body } }));
+    res.end(JSON.stringify({ 'subsonic-response': { status: 'ok', version: '1.16.1', type: 'navidrome', serverVersion: '0.58.0', openSubsonic: true, ...body } }));
   };
   const err = (res: http.ServerResponse, code: number, message: string) => {
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -125,7 +125,10 @@ export function createFakeSubsonic(o: FakeSubsonicOptions) {
   const server = http.createServer((req, res) => void handle(req, res).catch(() => res.writeHead(500).end()));
   const ready = new Promise<void>((r) => server.listen(o.port, r));
   return {
-    state, songs, ready, url: `http://127.0.0.1:${o.port}`, user, password,
+    state, songs, ready, url: `http://127.0.0.1:${o.port}`, user,
+    get password() { return password; },
+    /** Change the password, as if it was changed on the server (the hub's saved login stops working). */
+    setPassword: (p: string) => { password = p; },
     close() {
       server.closeAllConnections?.();
       return new Promise<void>((r) => server.close(() => r()));

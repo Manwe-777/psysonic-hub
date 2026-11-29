@@ -161,7 +161,11 @@ export function createSubsonic(creds: SubsonicCredentials) {
     return r;
   }
 
-  const ping = async () => { await call('ping'); };
+  /** Checks the login; answers which server it is (OpenSubsonic servers say their name and version). */
+  const ping = async (): Promise<{ name?: string; version?: string }> => {
+    const r = await call('ping');
+    return dropUndefined({ name: str(r.type), version: str(r.serverVersion) });
+  };
 
   async function getPlayQueue(): Promise<PlayQueue> {
     try {

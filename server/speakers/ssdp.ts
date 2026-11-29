@@ -6,7 +6,8 @@ const SSDP_ADDR = '239.255.255.250';
 const SSDP_PORT = 1900;
 const TARGET = 'urn:schemas-upnp-org:device:MediaRenderer:1';
 
-export interface Found { location: string; usn: string }
+/** `from`: the address the answer came from (empty for links entered by hand). */
+export interface Found { location: string; usn: string; from?: string }
 
 /** The headers of an SSDP response or announcement, with lower-case names. */
 export function parseSsdp(msg: string): Record<string, string> {
@@ -49,9 +50,11 @@ export function createDiscovery({ onFound, hosts, intervalMs = 30_000, multicast
 }) {
   const sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
   let ready = false;
-  sock.on('message', (buf) => {
+  let firstAt: number | null = null;
+  let lastAt: number | null = null;
+  sock.on('message', (buf, rinfo) => {
     const f = foundFrom(buf.toString('utf8', 0, Math.min(buf.length, 4096)));
-    if (f) onFound(f);
+    if (f) onFound({ ...f, from: rinfo.address });
   });
   sock.on('error', (e) => console.warn(`[speakers] discovery: ${e.message}`));
 
@@ -60,6 +63,9 @@ export function createDiscovery({ onFound, hosts, intervalMs = 30_000, multicast
     sock.send(searchMessage(host === SSDP_ADDR ? SSDP_ADDR : host), SSDP_PORT, host, () => {});
   };
   const search = () => {
+    if (!ready) return;
+    lastAt = Date.now();
+    firstAt ??= lastAt;
     if (multicast) send(SSDP_ADDR);
     for (const h of hosts()) send(h);
   };
@@ -73,6 +79,9 @@ export function createDiscovery({ onFound, hosts, intervalMs = 30_000, multicast
 
   return {
     search,
+    /** When the first and the latest search went out (null before the first). */
+    get firstAt() { return firstAt; },
+    get lastAt() { return lastAt; },
     stop() {
       clearInterval(timer);
       try { sock.close(); } catch { /* already closed */ }

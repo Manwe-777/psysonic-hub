@@ -6,7 +6,7 @@ import type { SpeakerForm, SpeakerStatus } from '../types.ts';
 import { speakerBody } from '../utils/speakerBody.ts';
 
 /**
- * The speaker settings for the Settings page: loading, saving and searching again. While `watch`
+ * The speaker settings for the Settings page: loading, saving, and checking the connections now. While `watch`
  * is on (the section is open and speakers are on), the speakers found refresh by themselves.
  * `version` changes when the saved settings do, so the form can start over from them; `saved` says the
  * last save went through.
@@ -17,6 +17,7 @@ export function useSpeakerSettings(watch: boolean) {
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
   const [saved, setSaved] = useState(false);
+  const [checking, setChecking] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,10 +63,13 @@ export function useSpeakerSettings(watch: boolean) {
     setSaved(true);
   }, []);
 
-  const search = useCallback(async () => {
+  /** Search again and check the music server login now. */
+  const check = useCallback(async () => {
+    setChecking(true);
     const r = await speakerSettings({ search: true });
+    setChecking(false);
     if (!('failed' in r)) setStatus(r);
   }, []);
 
-  return { status, error, busy, saved, version, save, search };
+  return { status, error, busy, saved, version, checking, save, check };
 }
