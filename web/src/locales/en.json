@@ -184,5 +184,13 @@
   "update.current": "You are running {{current}}.",
   "update.whatsNew": "What's new?",
   "update.howTo": "How to update",
-  "update.folderHint": "Run this in the folder with your docker-compose.yml."
+  "update.folderHint": "Run this in the folder with your docker-compose.yml.",
+  "eq.title": "Equalizer",
+  "eq.of": "On {{name}}",
+  "eq.player": "Player",
+  "eq.on": "On",
+  "eq.preset": "Preset",
+  "eq.custom": "Custom",
+  "eq.preGain": "Pre-gain",
+  "eq.band": "{{freq}} Hz band"
 }
