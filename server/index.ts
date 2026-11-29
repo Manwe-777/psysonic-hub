@@ -341,6 +341,8 @@ wss.on('connection', (ws, req) => {
           return remoteOnly ? undefined : hub.relayToCompatible(id, { t: 'queue-changed', from: id });
         case 'cover':
           return remoteOnly ? undefined : void hub.setCover(id, m);
+        case 'eq': // players only: their equalizer
+          return remoteOnly ? undefined : hub.reportEq(id, m.eq, m.init === true);
         case 'queue': // players only: a window of their queue
           return remoteOnly ? undefined : void hub.reportQueue(id, m.queue);
         case 'browse': // anyone: look something up in the library of a player

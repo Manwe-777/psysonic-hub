@@ -17,6 +17,19 @@ export interface Device {
   /** Volume is set on the device itself (phones, TVs): the hub drops volume commands to it. */
   fixedVolume?: boolean;
   server: string[];
+  /** The player's equalizer, when it has one it lets the hub control. */
+  eq?: PlayerEq;
+}
+
+/** A player's 10-band equalizer (bands at 31, 62, 125, 250, 500 Hz, 1, 2, 4, 8 and 16 kHz). */
+export interface PlayerEq {
+  enabled: boolean;
+  /** dB, -30 to 6, applied before the bands. */
+  preGain: number;
+  /** dB per band, -12 to 12. */
+  gains: number[];
+  /** The preset these values came from, or null once a band was moved. */
+  preset: string | null;
 }
 
 /** What a player reports about its playback (the hub keeps only these fields). */

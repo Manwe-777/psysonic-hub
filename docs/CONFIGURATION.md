@@ -26,3 +26,5 @@ Generate secrets with `openssl rand -hex 24`.
 ## What is synced
 
 Settings sync works in categories you switch on from the web page: playback (crossfade, AutoDJ, gapless...), volume normalization, lyrics, appearance, equalizer and keybindings. Server addresses and credentials are never shared.
+
+Players that let the hub control their equalizer (such as psysonic-headless) show an **Equalizer** card on the remote, for each player separately. The hub remembers each one's equalizer and gives it back when the player restarts.
