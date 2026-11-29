@@ -228,5 +228,6 @@
   "speakers.error.bad_hosts": "Les adresses des enceintes doivent être des adresses IP, des noms d'hôte ou des liens http://, une par ligne.",
   "speakers.error.missing_user": "Saisissez le nom d'utilisateur.",
   "speakers.error.missing_password": "Saisissez le mot de passe.",
-  "speakers.error.not_saved": "Les réglages fonctionnent, mais n'ont pas pu être enregistrés : ils seront perdus au redémarrage du hub."
+  "speakers.error.not_saved": "Les réglages fonctionnent, mais n'ont pas pu être enregistrés : ils seront perdus au redémarrage du hub.",
+  "speakers.otherAccount": "Ces applis utilisent une autre adresse de serveur de musique ou un autre compte, la lecture ne peut donc pas passer entre elles et les enceintes : {{names}}. Utilisez le même compte et, sous Avancé, saisissez l'adresse du serveur exactement comme dans l'appli."
 }

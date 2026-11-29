@@ -85,8 +85,11 @@ const COVER_TYPES = new Map<string, (b: Buffer) => boolean>([
 ]);
 
 /** Opaque hashes of "music server + account" a device reports (see docs/PROTOCOL.md). */
-const cleanServerKeys = (v: unknown): string[] =>
-  Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string' && /^[a-f0-9]{8,64}$/.test(k)).slice(0, 4) : [];
+/** An app sends up to 4 keys; the hub's own speakers carry one per way their address can be typed. */
+const MAX_SERVER_KEYS = 4;
+const MAX_SPEAKER_KEYS = 16;
+const cleanServerKeys = (v: unknown, max = MAX_SERVER_KEYS): string[] =>
+  Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string' && /^[a-f0-9]{8,64}$/.test(k)).slice(0, max) : [];
 const serversMatch = (a: string[] | undefined, b: string[] | undefined) => !a?.length || !b?.length || a.some((k) => b.includes(k)); // unknown = compatible
 
 const ACTIONS = new Set(['play', 'pause', 'toggle', 'next', 'prev', 'seek', 'volume', 'shuffle', 'repeat', 'playItem']);
@@ -351,7 +354,7 @@ export function createHub({
       ws,
       name: String(name || 'Unknown').slice(0, 40),
       kind: kind === 'phone' || kind === 'tv' || kind === 'web' || kind === 'speaker' ? kind : 'desktop',
-      server: cleanServerKeys(server),
+      server: cleanServerKeys(server, kind === 'speaker' ? MAX_SPEAKER_KEYS : MAX_SERVER_KEYS),
       serverName: cleanServerName(serverName),
       state: null, // the latest state THIS device reported (relative REST commands start from it)
       queue: null, // the latest queue window THIS device reported
@@ -747,6 +750,14 @@ export function createHub({
     notify(by, { t: 'transfer-failed', to: id, reason: typeof reason === 'string' ? reason.slice(0, 40) : 'takeover_failed' });
   }
 
+  /** The apps (not speakers or web remotes) that cannot share a queue with a device holding `keys`. */
+  function appsOnOtherAccount(keys: string[]): string[] {
+    if (!serverCheck || !keys.length) return [];
+    return [...devices.values()]
+      .filter((d) => (d.kind === 'desktop' || d.kind === 'phone' || d.kind === 'tv') && !serversMatch(keys, d.server))
+      .map((d) => d.name);
+  }
+
   /** Relay to devices that can share a queue with `fromId` (so a queue change never reaches a foreign account). */
   function relayToCompatible(fromId: string, msg: unknown) {
     for (const [id, d] of devices) if (id !== fromId && compatible(fromId, id)) send(d.ws, msg);
@@ -1006,7 +1017,7 @@ export function createHub({
 
   return {
     events, CATALOG, deviceList, broadcast, send, setUpdate,
-    castEnded, selectOutput, join, leave, setServer, reportState, reportQueue, reportEq, activeDeviceId, anyPlayer, roomPlayer, isPlayer, serverKeys, notify, command, transfer, yielded, takeoverFailed, relayToCompatible,
+    castEnded, selectOutput, join, leave, setServer, reportState, reportQueue, reportEq, activeDeviceId, anyPlayer, roomPlayer, isPlayer, serverKeys, notify, command, transfer, yielded, takeoverFailed, relayToCompatible, appsOnOtherAccount,
     updateSettings, setSyncConfig, setCover, getCover, nowPlaying,
     snapshot, apiDevices, apiQueue, apiCommand, apiTransfer, resolveDevice, roomList, roomExists,
     relaySettings: (cat: string, value: unknown, fromId: string) => broadcast({ t: 'settings', category: cat, value }, fromId),

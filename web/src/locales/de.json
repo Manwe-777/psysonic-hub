@@ -227,5 +227,6 @@
   "speakers.error.bad_hosts": "Lautsprecheradressen müssen IP-Adressen, Hostnamen oder http://-Links sein, eine pro Zeile.",
   "speakers.error.missing_user": "Gib den Benutzernamen ein.",
   "speakers.error.missing_password": "Gib das Passwort ein.",
-  "speakers.error.not_saved": "Die Einstellungen funktionieren, konnten aber nicht gespeichert werden: Sie gehen verloren, wenn der Hub neu startet."
+  "speakers.error.not_saved": "Die Einstellungen funktionieren, konnten aber nicht gespeichert werden: Sie gehen verloren, wenn der Hub neu startet.",
+  "speakers.otherAccount": "Diese Apps nutzen eine andere Musikserver-Adresse oder ein anderes Konto, daher kann die Wiedergabe nicht zwischen ihnen und den Lautsprechern wechseln: {{names}}. Verwende dasselbe Konto und gib unter „Erweitert“ die Serveradresse genau so ein, wie sie in der App steht."
 }

@@ -228,5 +228,6 @@
   "speakers.error.bad_hosts": "Adresele boxelor trebuie să fie adrese IP, nume de gazdă sau linkuri http://, câte una pe linie.",
   "speakers.error.missing_user": "Introdu numele de utilizator.",
   "speakers.error.missing_password": "Introdu parola.",
-  "speakers.error.not_saved": "Setările funcționează, dar nu au putut fi salvate: se pierd când hubul repornește."
+  "speakers.error.not_saved": "Setările funcționează, dar nu au putut fi salvate: se pierd când hubul repornește.",
+  "speakers.otherAccount": "Aceste aplicații folosesc altă adresă a serverului de muzică sau alt cont, așa că redarea nu poate trece între ele și boxe: {{names}}. Folosește același cont și, la Avansat, introdu adresa serverului exact ca în aplicație."
 }

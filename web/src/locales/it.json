@@ -228,5 +228,6 @@
   "speakers.error.bad_hosts": "Gli indirizzi degli altoparlanti devono essere indirizzi IP, nomi host o link http://, uno per riga.",
   "speakers.error.missing_user": "Inserisci il nome utente.",
   "speakers.error.missing_password": "Inserisci la password.",
-  "speakers.error.not_saved": "Le impostazioni funzionano, ma non è stato possibile salvarle: andranno perse al riavvio dell'hub."
+  "speakers.error.not_saved": "Le impostazioni funzionano, ma non è stato possibile salvarle: andranno perse al riavvio dell'hub.",
+  "speakers.otherAccount": "Queste app usano un altro indirizzo del server musicale o un altro account, quindi la riproduzione non può passare tra loro e gli altoparlanti: {{names}}. Usa lo stesso account e, in Avanzate, inserisci l'indirizzo del server esattamente come nell'app."
 }

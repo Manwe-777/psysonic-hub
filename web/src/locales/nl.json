@@ -227,5 +227,6 @@
   "speakers.error.bad_hosts": "Speakeradressen moeten IP-adressen, hostnamen of http://-links zijn, één per regel.",
   "speakers.error.missing_user": "Vul de gebruikersnaam in.",
   "speakers.error.missing_password": "Vul het wachtwoord in.",
-  "speakers.error.not_saved": "De instellingen werken, maar konden niet worden opgeslagen: ze gaan verloren als de hub opnieuw start."
+  "speakers.error.not_saved": "De instellingen werken, maar konden niet worden opgeslagen: ze gaan verloren als de hub opnieuw start.",
+  "speakers.otherAccount": "Deze apps gebruiken een ander muziekserveradres of een ander account, dus het afspelen kan niet wisselen tussen hen en de speakers: {{names}}. Gebruik hetzelfde account en vul onder Geavanceerd het serveradres precies zo in als in de app."
 }

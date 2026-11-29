@@ -227,5 +227,6 @@
   "speakers.error.bad_hosts": "Høyttaleradresser må være IP-adresser, vertsnavn eller http://-lenker, én per linje.",
   "speakers.error.missing_user": "Skriv inn brukernavnet.",
   "speakers.error.missing_password": "Skriv inn passordet.",
-  "speakers.error.not_saved": "Innstillingene virker, men kunne ikke lagres: de går tapt når huben starter på nytt."
+  "speakers.error.not_saved": "Innstillingene virker, men kunne ikke lagres: de går tapt når huben starter på nytt.",
+  "speakers.otherAccount": "Disse appene bruker en annen musikkserveradresse eller konto, så avspillingen kan ikke flyttes mellom dem og høyttalerne: {{names}}. Bruk samme konto, og skriv under Avansert inn serveradressen nøyaktig slik den står i appen."
 }

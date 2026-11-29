@@ -229,5 +229,6 @@
   "speakers.error.bad_hosts": "Adresy głośników muszą być adresami IP, nazwami hostów lub linkami http://, po jednym w wierszu.",
   "speakers.error.missing_user": "Wpisz nazwę użytkownika.",
   "speakers.error.missing_password": "Wpisz hasło.",
-  "speakers.error.not_saved": "Ustawienia działają, ale nie udało się ich zapisać: przepadną po ponownym uruchomieniu huba."
+  "speakers.error.not_saved": "Ustawienia działają, ale nie udało się ich zapisać: przepadną po ponownym uruchomieniu huba.",
+  "speakers.otherAccount": "Te aplikacje używają innego adresu serwera muzyki lub innego konta, więc odtwarzanie nie może przechodzić między nimi a głośnikami: {{names}}. Użyj tego samego konta i w sekcji Zaawansowane wpisz adres serwera dokładnie tak, jak w aplikacji."
 }

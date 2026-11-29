@@ -13,7 +13,7 @@ import { cleanSettings } from '../server/speakers/index.ts';
 import { streamPathOf } from '../server/speakers/player.ts';
 import { SpeakerQueue } from '../server/speakers/queue.ts';
 import { foundFrom } from '../server/speakers/ssdp.ts';
-import { normalizeUrl, serverKey } from '../server/speakers/subsonic.ts';
+import { addressForms, createSubsonic, normalizeUrl, serverKey } from '../server/speakers/subsonic.ts';
 import { didl, formatTime, parseDescription, parseTime, speakerLabel } from '../server/speakers/upnp.ts';
 import { createFakeSpeaker } from '../tools/fakespeaker.ts';
 import { createFakeSubsonic } from '../tools/fakesubsonic.ts';
@@ -130,6 +130,16 @@ const ids = (q: SpeakerQueue) => q.songs.map((s) => s.id);
   assert.equal(normalizeUrl(' HTTPS://Music.Example.com/navidrome/ '), 'https://music.example.com/navidrome');
   const expected = crypto.createHash('sha256').update('https://music.example.com/navidrome\nalice').digest('hex');
   assert.equal(serverKey('https://Music.example.com/navidrome/', ' Alice '), expected);
+
+  // The apps hash the address as it was typed (they add http:// only when they connect), so a speaker
+  // carries a key for every way the same address can be typed, and still none for another server.
+  const speakerKeys = createSubsonic({ url: 'http://192.168.1.5:4533', user: 'Alice', password: 'x' }).serverKeys('https://Music.Example.com/');
+  for (const typed of ['192.168.1.5:4533', 'http://192.168.1.5:4533/', 'https://192.168.1.5:4533', 'music.example.com', 'Music.Example.com/', 'http://music.example.com']) {
+    assert.ok(speakerKeys.includes(serverKey(typed, 'alice')), `an app with "${typed}" matches the speakers`);
+  }
+  assert.equal(speakerKeys.includes(serverKey('192.168.1.6:4533', 'alice')), false, 'another server does not match');
+  assert.equal(speakerKeys.includes(serverKey('192.168.1.5:4533', 'bob')), false, 'another account does not match');
+  assert.deepEqual(addressForms('music.example.com:4533/nd/'), ['music.example.com:4533/nd/', 'https://music.example.com:4533/nd', 'http://music.example.com:4533/nd', 'music.example.com:4533/nd']);
 }
 
 // ---- end to end ----
@@ -206,8 +216,20 @@ const devices = await until('speakers on the hub', () => {
 const wiim = devices.find((d) => d.name === 'Living Room (WiiM)');
 const receiver = devices.find((d) => d.name === 'Old Receiver (DLNA)');
 assert.ok(wiim && receiver, JSON.stringify(devices));
-assert.deepEqual(wiim.server, keys, 'a speaker counts as the music server + account of its login');
+assert.ok(wiim.server.includes(keys[0]), 'a speaker counts as the music server + account of its login');
 assert.equal((await settings()).body.speakers.length, 2);
+
+// An app with the server address typed without http:// shares the speakers' account; an app on
+// another account is named in the settings, since playback cannot move between it and the speakers.
+const bareAddress = new URL(music.url).host;
+const phone = await connect('phone-001', 'phone', [serverKey(bareAddress, music.user)]);
+const other = await connect('other-001', 'desktop', [serverKey('http://elsewhere:4533', music.user)]);
+assert.deepEqual((await settings()).body.otherAccount, ['other-001']);
+send(other, { t: 'transfer', to: wiim.id, fresh: true }); // a song picked in the app
+assert.equal((await until('the hub refuses', () => last(other, 'transfer-failed'))).reason, 'server_mismatch');
+phone.close();
+other.close();
+await until('both left', () => !(last(remote, 'devices')?.devices ?? []).some((d) => d.id === 'phone-001' || d.id === 'other-001'));
 
 // The desktop plays its queue (saved on the music server, as the apps do), then hands playback to the speaker.
 music.state.queue = { ids: ['so-1-1', 'so-1-2', 'so-1-3'], current: 'so-1-2', position: 1000 };

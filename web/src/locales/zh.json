@@ -226,5 +226,6 @@
   "speakers.error.bad_hosts": "音箱地址必须是 IP 地址、主机名或 http:// 链接，每行一个。",
   "speakers.error.missing_user": "请输入用户名。",
   "speakers.error.missing_password": "请输入密码。",
-  "speakers.error.not_saved": "设置可以使用，但无法保存：Hub 重启后将会丢失。"
+  "speakers.error.not_saved": "设置可以使用，但无法保存：Hub 重启后将会丢失。",
+  "speakers.otherAccount": "这些应用使用的是其他音乐服务器地址或账号，因此播放无法在它们和音箱之间切换：{{names}}。请使用相同的账号，并在“高级”中按应用里的写法原样填写服务器地址。"
 }

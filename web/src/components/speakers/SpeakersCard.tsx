@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { STORAGE } from '../../constants.ts';
 import { useSpeakerSettings } from '../../hooks/useSpeakerSettings.ts';
 import { useStoredToggle } from '../../hooks/useStoredToggle.ts';
+import { SpeakerAccountWarning } from './SpeakerAccountWarning.tsx';
 import { SpeakerList } from './SpeakerList.tsx';
 import { SpeakerSettingsForm } from './SpeakerSettingsForm.tsx';
 
@@ -17,6 +18,7 @@ export function SpeakersCard() {
       <summary>{t('speakers.title')}</summary>
       <p className="sub speakers-intro">{t('speakers.intro')}</p>
       <SpeakerSettingsForm key={version} status={status} busy={busy} saved={saved} error={error} onSave={save} />
+      {status?.enabled && <SpeakerAccountWarning apps={status.otherAccount} />}
       {status?.enabled && <SpeakerList speakers={status.speakers} onSearch={search} />}
     </details>
   );

@@ -260,6 +260,7 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
       ...rest,
       hasPassword: !!password,
       error,
+      otherAccount: subsonic ? hub.appsOnOtherAccount(subsonic.serverKeys(settings.appUrl)) : [],
       speakers: [...speakers.values()].map((e) => ({
         id: e.player.id, name: e.info.name, label: e.label, model: [e.info.manufacturer, e.info.model].filter(Boolean).join(' '),
         address: new URL(e.info.location).host, playing: e.player.playing,

@@ -227,5 +227,6 @@
   "speakers.error.bad_hosts": "A hangszórók címei IP-címek, gépnevek vagy http:// linkek lehetnek, soronként egy.",
   "speakers.error.missing_user": "Add meg a felhasználónevet.",
   "speakers.error.missing_password": "Add meg a jelszót.",
-  "speakers.error.not_saved": "A beállítások működnek, de nem sikerült menteni őket: a hub újraindításakor elvesznek."
+  "speakers.error.not_saved": "A beállítások működnek, de nem sikerült menteni őket: a hub újraindításakor elvesznek.",
+  "speakers.otherAccount": "Ezek az alkalmazások másik zeneszerver-címet vagy fiókot használnak, ezért a lejátszás nem kerülhet át köztük és a hangszórók között: {{names}}. Ugyanazt a fiókot használd, és a Speciális részben pontosan úgy add meg a szervercímet, ahogy az alkalmazásban szerepel."
 }

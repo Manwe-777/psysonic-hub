@@ -229,5 +229,6 @@
   "speakers.error.bad_hosts": "Las direcciones de los altavoces tienen que ser direcciones IP, nombres de host o enlaces http://, una por línea.",
   "speakers.error.missing_user": "Ingresá el usuario.",
   "speakers.error.missing_password": "Ingresá la contraseña.",
-  "speakers.error.not_saved": "Los ajustes funcionan, pero no se pudieron guardar: se pierden cuando el hub se reinicia."
+  "speakers.error.not_saved": "Los ajustes funcionan, pero no se pudieron guardar: se pierden cuando el hub se reinicia.",
+  "speakers.otherAccount": "Estas apps usan otra dirección del servidor de música u otra cuenta, así que la reproducción no puede pasar entre ellas y los altavoces: {{names}}. Usá la misma cuenta y, en Avanzado, ingresá la dirección del servidor exactamente como está en la app."
 }

@@ -226,5 +226,6 @@
   "eq.preset": "Preset",
   "eq.custom": "Custom",
   "eq.preGain": "Pre-gain",
-  "eq.band": "{{freq}} Hz band"
+  "eq.band": "{{freq}} Hz band",
+  "speakers.otherAccount": "These apps use another music server address or account, so playback cannot move between them and the speakers: {{names}}. Use the same account, and under Advanced enter the server address exactly as the app has it."
 }
