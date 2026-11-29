@@ -343,5 +343,25 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
     await checkServer();
   }
 
-  return { configure, status, stop, search: checkNow };
+  /**
+   * "Test connection": signs in with the address, user name and password as typed, without saving.
+   * An empty password means the saved one, but only for the saved address and user: the hub never
+   * sends a sign-in made from the saved password to an address it was not saved for.
+   */
+  async function testLogin(raw: Json): Promise<{ status: number; body: Json }> {
+    const url = text(raw.url, 300);
+    const user = text(raw.user, 100);
+    const sameAccount = trimUrl(url) === settings.url && user === settings.user;
+    const typed = typeof raw.password === 'string' ? raw.password.slice(0, 200) : '';
+    const out = cleanSettings({ enabled: true, url, user, password: typed }, { ...EMPTY, password: sameAccount ? settings.password : '' });
+    if (!out.settings) return { status: 400, body: { error: out.error } };
+    const login = out.settings;
+    try {
+      return { status: 200, body: { ok: true, ...(await createSubsonic(login).ping()) } };
+    } catch (e) {
+      return { status: 400, body: { error: e instanceof SubsonicError ? e.code : 'unreachable' } };
+    }
+  }
+
+  return { configure, status, stop, search: checkNow, test: testLogin };
 }

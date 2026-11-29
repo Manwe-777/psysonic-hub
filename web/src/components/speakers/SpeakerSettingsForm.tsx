@@ -1,10 +1,12 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useSpeakerLoginTest } from '../../hooks/useSpeakerLoginTest.ts';
 import type { SpeakerForm, SpeakerStatus } from '../../types.ts';
 import { speakerForm } from '../../utils/speakerForm.ts';
 import { SpeakerAdvancedFields } from './SpeakerAdvancedFields.tsx';
 import { SpeakerLoginFields } from './SpeakerLoginFields.tsx';
+import { SpeakerLoginTest } from './SpeakerLoginTest.tsx';
 
 interface Props {
   status: SpeakerStatus | null;
@@ -19,10 +21,12 @@ export function SpeakerSettingsForm({ status, busy, saved, error, onSave }: Prop
   const { t } = useTranslation();
   const [form, setForm] = useState(() => speakerForm(status));
   const [edited, setEdited] = useState(false);
+  const login = useSpeakerLoginTest();
 
   const change = (patch: Partial<SpeakerForm>) => {
     setForm((f) => ({ ...f, ...patch }));
     setEdited(true);
+    if ('url' in patch || 'user' in patch || 'password' in patch) login.clear();
   };
 
   const submit = async (e: FormEvent) => {
@@ -44,6 +48,7 @@ export function SpeakerSettingsForm({ status, busy, saved, error, onSave }: Prop
         />
       </label>
       <SpeakerLoginFields form={form} hasPassword={status?.hasPassword ?? false} onChange={change} />
+      <SpeakerLoginTest result={login.result} testing={login.testing} onTest={() => void login.test(form)} />
       <SpeakerAdvancedFields form={form} onChange={change} />
       <div className="msg" role="alert">
         {error && t(`speakers.error.${error}`, { defaultValue: t('speakers.error.failed') })}
