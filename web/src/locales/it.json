@@ -177,5 +177,8 @@
   "speakers.host.found": "Trovato: {{name}}",
   "speakers.host.no_answer": "Nessuna risposta. Controlla che l'altoparlante sia acceso e che l'indirizzo sia giusto, oppure inserisci il link alla descrizione del dispositivo.",
   "speakers.host.not_speaker": "Risponde, ma non è un altoparlante su cui l'hub può riprodurre.",
-  "speakers.offline": "Non risponde"
+  "speakers.offline": "Non risponde",
+  "speakers.test": "Prova connessione",
+  "speakers.test.ok": "Connesso a {{server}}.",
+  "speakers.test.okPlain": "Connesso."
 }

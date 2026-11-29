@@ -177,5 +177,8 @@
   "speakers.host.found": "Βρέθηκε: {{name}}",
   "speakers.host.no_answer": "Καμία απάντηση. Ελέγξτε ότι το ηχείο είναι ενεργοποιημένο και ότι η διεύθυνση είναι σωστή ή εισαγάγετε τον σύνδεσμο προς την περιγραφή συσκευής του.",
   "speakers.host.not_speaker": "Απαντά, αλλά δεν είναι ηχείο στο οποίο μπορεί να αναπαράγει το hub.",
-  "speakers.offline": "Δεν απαντά"
+  "speakers.offline": "Δεν απαντά",
+  "speakers.test": "Δοκιμή σύνδεσης",
+  "speakers.test.ok": "Συνδέθηκε με {{server}}.",
+  "speakers.test.okPlain": "Συνδέθηκε."
 }

@@ -177,5 +177,8 @@
   "speakers.host.found": "已找到 {{name}}",
   "speakers.host.no_answer": "没有应答。请检查音箱是否已开机、地址是否正确，或填写其设备描述的链接。",
   "speakers.host.not_speaker": "有应答，但不是 Hub 可以播放的音箱。",
-  "speakers.offline": "无应答"
+  "speakers.offline": "无应答",
+  "speakers.test": "测试连接",
+  "speakers.test.ok": "已连接到 {{server}}。",
+  "speakers.test.okPlain": "已连接。"
 }

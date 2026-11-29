@@ -177,5 +177,8 @@
   "speakers.host.found": "Found {{name}}",
   "speakers.host.no_answer": "No answer. Check that the speaker is on and the address is right, or enter the link to its device description.",
   "speakers.host.not_speaker": "Answers, but is not a speaker the hub can play on.",
-  "speakers.offline": "Not answering"
+  "speakers.offline": "Not answering",
+  "speakers.test": "Test connection",
+  "speakers.test.ok": "Connected to {{server}}.",
+  "speakers.test.okPlain": "Connected."
 }

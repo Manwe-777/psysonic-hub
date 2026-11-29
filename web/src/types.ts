@@ -53,3 +53,6 @@ export interface StatusLine {
   /** How to say the age, e.g. "Checked {{when}}". */
   agoKey?: string;
 }
+
+/** The result of "Test connection": the server signed in (and said what it is), or why not. */
+export type SpeakerLoginTest = { ok: true; name?: string; version?: string } | { failed: string };

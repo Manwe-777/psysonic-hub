@@ -177,5 +177,8 @@
   "speakers.host.found": "Megtalálva: {{name}}",
   "speakers.host.no_answer": "Nincs válasz. Ellenőrizd, hogy a hangszóró be van-e kapcsolva és jó-e a cím, vagy add meg az eszközleírására mutató linket.",
   "speakers.host.not_speaker": "Válaszol, de nem olyan hangszóró, amelyen a hub le tud játszani.",
-  "speakers.offline": "Nem válaszol"
+  "speakers.offline": "Nem válaszol",
+  "speakers.test": "Kapcsolat tesztelése",
+  "speakers.test.ok": "Kapcsolódva: {{server}}.",
+  "speakers.test.okPlain": "Kapcsolódva."
 }

@@ -177,5 +177,8 @@
   "speakers.host.found": "{{name}} が見つかりました",
   "speakers.host.no_answer": "応答がありません。スピーカーの電源が入っていてアドレスが正しいか確認するか、デバイス説明へのリンクを入力してください。",
   "speakers.host.not_speaker": "応答はありますが、ハブが再生できるスピーカーではありません。",
-  "speakers.offline": "応答なし"
+  "speakers.offline": "応答なし",
+  "speakers.test": "接続テスト",
+  "speakers.test.ok": "{{server}} に接続しました。",
+  "speakers.test.okPlain": "接続しました。"
 }

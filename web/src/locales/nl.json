@@ -177,5 +177,8 @@
   "speakers.host.found": "{{name}} gevonden",
   "speakers.host.no_answer": "Geen antwoord. Controleer of de speaker aanstaat en het adres klopt, of vul de link naar de apparaatbeschrijving in.",
   "speakers.host.not_speaker": "Antwoordt, maar is geen speaker waarop de hub kan afspelen.",
-  "speakers.offline": "Reageert niet"
+  "speakers.offline": "Reageert niet",
+  "speakers.test": "Verbinding testen",
+  "speakers.test.ok": "Verbonden met {{server}}.",
+  "speakers.test.okPlain": "Verbonden."
 }

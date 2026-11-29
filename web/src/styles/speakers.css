@@ -164,3 +164,23 @@ textarea:focus {
 .speaker-row .chip.bad {
   color: var(--danger);
 }
+.login-test {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.login-test .btn.small {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.login-test-result {
+  font-size: 13px;
+}
+.login-test-result .ok {
+  color: var(--ok);
+}
+.login-test-result .bad {
+  color: var(--danger);
+}

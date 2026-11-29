@@ -177,5 +177,8 @@
   "speakers.host.found": "Fant {{name}}",
   "speakers.host.no_answer": "Ingen svar. Sjekk at høyttaleren er slått på og at adressen er riktig, eller skriv inn lenken til enhetsbeskrivelsen.",
   "speakers.host.not_speaker": "Svarer, men er ikke en høyttaler huben kan spille av på.",
-  "speakers.offline": "Svarer ikke"
+  "speakers.offline": "Svarer ikke",
+  "speakers.test": "Test tilkoblingen",
+  "speakers.test.ok": "Koblet til {{server}}.",
+  "speakers.test.okPlain": "Koblet til."
 }

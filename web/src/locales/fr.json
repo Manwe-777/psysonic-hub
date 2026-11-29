@@ -177,5 +177,8 @@
   "speakers.host.found": "Trouvé : {{name}}",
   "speakers.host.no_answer": "Pas de réponse. Vérifiez que l'enceinte est allumée et que l'adresse est correcte, ou saisissez le lien vers sa description d'appareil.",
   "speakers.host.not_speaker": "Répond, mais ce n'est pas une enceinte sur laquelle le hub peut lire.",
-  "speakers.offline": "Ne répond pas"
+  "speakers.offline": "Ne répond pas",
+  "speakers.test": "Tester la connexion",
+  "speakers.test.ok": "Connecté à {{server}}.",
+  "speakers.test.okPlain": "Connecté."
 }

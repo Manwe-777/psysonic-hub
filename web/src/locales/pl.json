@@ -177,5 +177,8 @@
   "speakers.host.found": "Znaleziono: {{name}}",
   "speakers.host.no_answer": "Brak odpowiedzi. Sprawdź, czy głośnik jest włączony, a adres poprawny, lub wpisz link do opisu urządzenia.",
   "speakers.host.not_speaker": "Odpowiada, ale nie jest głośnikiem, na którym hub może odtwarzać.",
-  "speakers.offline": "Nie odpowiada"
+  "speakers.offline": "Nie odpowiada",
+  "speakers.test": "Testuj połączenie",
+  "speakers.test.ok": "Połączono z {{server}}.",
+  "speakers.test.okPlain": "Połączono."
 }

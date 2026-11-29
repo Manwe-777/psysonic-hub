@@ -178,5 +178,8 @@
   "speakers.host.found": "Se encontró {{name}}",
   "speakers.host.no_answer": "Sin respuesta. Revisá que el altavoz esté encendido y que la dirección sea correcta, o ingresá el enlace a la descripción del dispositivo.",
   "speakers.host.not_speaker": "Responde, pero no es un altavoz en el que el hub pueda reproducir.",
-  "speakers.offline": "No responde"
+  "speakers.offline": "No responde",
+  "speakers.test": "Probar conexión",
+  "speakers.test.ok": "Conectado a {{server}}.",
+  "speakers.test.okPlain": "Conectado."
 }

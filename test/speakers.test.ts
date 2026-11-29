@@ -380,6 +380,19 @@ await until('the hub sees the speaker is no longer ours', () => {
   return s?.from === receiver.id && s.playing === false;
 }, 10_000);
 
+// "Test connection" signs in with the login as typed, without saving it.
+const tryLogin = (body: object) => settings({ test: true, ...body }).then((r) => r.body);
+assert.deepEqual(await tryLogin({ url: music.url, user: music.user, password: music.password }), { ok: true, name: 'navidrome', version: '0.58.0' });
+assert.equal((await tryLogin({ url: music.url, user: music.user, password: 'wrong' })).error, 'unauthorized');
+assert.equal((await tryLogin({ url: 'http://127.0.0.1:1', user: music.user, password: 'x' })).error, 'unreachable');
+assert.equal((await tryLogin({ url: music.url, user: music.user, password: '' })).ok, true, 'an empty password means the saved one');
+assert.equal(
+  (await tryLogin({ url: music.url.replace('127.0.0.1', 'localhost'), user: music.user, password: '' })).error,
+  'missing_password',
+  'the saved password is never tried on another address',
+);
+assert.equal((await settings()).body.url, music.url, 'a test saves nothing');
+
 // A password changed on the music server shows at the next check ("Check now" checks at once).
 music.setPassword('changed');
 const failedCheck = (await settings({ search: true })).body.connection.server;

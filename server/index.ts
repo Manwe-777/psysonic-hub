@@ -258,12 +258,19 @@ async function handleQuickConnect(req: http.IncomingMessage, res: http.ServerRes
   return sendJson(res, 200, step === 'approve' ? { ok: true, ...found } : found, extra);
 }
 
-/** GET: the speaker settings (never the password) and the speakers found. POST: save them, or `{ search: true }`. */
+/**
+ * GET: the speaker settings (never the password) and the speakers found. POST: save them, `{ search: true }`
+ * (check now), or `{ test: true, url, user, password }` (try a music server login without saving it).
+ */
 async function handleSpeakerSettings(req: http.IncomingMessage, res: http.ServerResponse) {
   if (!settingsAllowed(req, res)) return;
   if (req.method === 'GET') return sendJson(res, 200, speakers.status());
   let body;
   try { body = await readJson(req, 8 * 1024); } catch { return sendJson(res, 400, { error: 'bad_json' }); }
+  if (body.test === true) {
+    const out = await speakers.test(body);
+    return sendJson(res, out.status, out.body);
+  }
   if (body.search === true) {
     await speakers.search();
     return sendJson(res, 200, speakers.status());

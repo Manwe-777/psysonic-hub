@@ -177,5 +177,8 @@
   "speakers.host.found": "Găsit: {{name}}",
   "speakers.host.no_answer": "Niciun răspuns. Verifică dacă boxa e pornită și adresa e corectă sau introdu linkul către descrierea dispozitivului.",
   "speakers.host.not_speaker": "Răspunde, dar nu e o boxă pe care hubul poate reda.",
-  "speakers.offline": "Nu răspunde"
+  "speakers.offline": "Nu răspunde",
+  "speakers.test": "Testează conexiunea",
+  "speakers.test.ok": "Conectat la {{server}}.",
+  "speakers.test.okPlain": "Conectat."
 }

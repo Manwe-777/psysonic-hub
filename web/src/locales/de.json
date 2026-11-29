@@ -177,5 +177,8 @@
   "speakers.host.found": "{{name}} gefunden",
   "speakers.host.no_answer": "Keine Antwort. Prüfe, ob der Lautsprecher eingeschaltet und die Adresse richtig ist, oder gib den Link zu seiner Gerätebeschreibung ein.",
   "speakers.host.not_speaker": "Antwortet, ist aber kein Lautsprecher, auf dem der Hub abspielen kann.",
-  "speakers.offline": "Antwortet nicht"
+  "speakers.offline": "Antwortet nicht",
+  "speakers.test": "Verbindung testen",
+  "speakers.test.ok": "Verbunden mit {{server}}.",
+  "speakers.test.okPlain": "Verbunden."
 }

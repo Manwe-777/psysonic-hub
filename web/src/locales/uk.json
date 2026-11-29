@@ -177,5 +177,8 @@
   "speakers.host.found": "Знайдено: {{name}}",
   "speakers.host.no_answer": "Немає відповіді. Перевірте, що колонка увімкнена й адресу вказано правильно, або введіть посилання на опис пристрою.",
   "speakers.host.not_speaker": "Відповідає, але це не колонка, на якій хаб може відтворювати.",
-  "speakers.offline": "Не відповідає"
+  "speakers.offline": "Не відповідає",
+  "speakers.test": "Перевірити з’єднання",
+  "speakers.test.ok": "Під’єднано до {{server}}.",
+  "speakers.test.okPlain": "Під’єднано."
 }

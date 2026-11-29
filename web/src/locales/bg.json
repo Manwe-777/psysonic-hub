@@ -177,5 +177,8 @@
   "speakers.host.found": "Намерено: {{name}}",
   "speakers.host.no_answer": "Няма отговор. Проверете дали тонколоната е включена и адресът е правилен, или въведете връзката към описанието на устройството.",
   "speakers.host.not_speaker": "Отговаря, но не е тонколона, на която хъбът може да възпроизвежда.",
-  "speakers.offline": "Не отговаря"
+  "speakers.offline": "Не отговаря",
+  "speakers.test": "Тест на връзката",
+  "speakers.test.ok": "Свързано с {{server}}.",
+  "speakers.test.okPlain": "Свързано."
 }
