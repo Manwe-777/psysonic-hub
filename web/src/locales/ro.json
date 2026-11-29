@@ -157,5 +157,9 @@
   "eq.preset": "Presetare",
   "eq.custom": "Personalizat",
   "eq.preGain": "Pre-gain",
-  "eq.band": "Banda de {{freq}} Hz"
+  "eq.band": "Banda de {{freq}} Hz",
+  "devices.failed": "Redarea nu a putut trece pe {{name}}.",
+  "devices.failed.server_mismatch": "{{name}} folosește alt server de muzică sau alt cont, așa că redarea nu poate trece acolo.",
+  "devices.failed.timeout": "Dispozitivul care redă nu a răspuns la timp, așa că redarea a rămas unde era.",
+  "speakers.otherAccount": "Aceste aplicații folosesc altă adresă a serverului de muzică sau alt cont, așa că redarea nu poate trece între ele și boxe: {{names}}. Folosește același cont și, la Avansat, introdu adresa serverului exact ca în aplicație."
 }

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TRANSFER_FAILED_MS } from '../constants.ts';
 import { initialHubState, useHubStore } from '../store/useHubStore.ts';
 import { HubConnection } from './HubConnection.ts';
 
@@ -94,6 +95,23 @@ describe('HubConnection', () => {
       expect(useHubStore.getState().status).toBe(status);
       expect(useHubStore.getState().login.visible).toBe(true);
     }
+  });
+
+  it('a handoff the hub refuses is shown for a while, and a newer one replaces it', () => {
+    const hub = new HubConnection();
+    hub.connect();
+    FakeSocket.all[0].open();
+    FakeSocket.all[0].receive(welcome);
+    FakeSocket.all[0].receive({ t: 'transfer-failed', to: 'phone', reason: 'server_mismatch' });
+    expect(useHubStore.getState().transferFailed).toEqual({ to: 'phone', reason: 'server_mismatch' });
+
+    vi.advanceTimersByTime(TRANSFER_FAILED_MS - 1000);
+    FakeSocket.all[0].receive({ t: 'transfer-failed', to: 'desk', reason: 'timeout' });
+    vi.advanceTimersByTime(1000);
+    expect(useHubStore.getState().transferFailed).toEqual({ to: 'desk', reason: 'timeout' });
+
+    vi.advanceTimersByTime(TRANSFER_FAILED_MS);
+    expect(useHubStore.getState().transferFailed).toBeNull();
   });
 
   it('an ended session shows the login instead of reconnecting', () => {

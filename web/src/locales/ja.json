@@ -157,5 +157,9 @@
   "eq.preset": "プリセット",
   "eq.custom": "カスタム",
   "eq.preGain": "プリゲイン",
-  "eq.band": "{{freq}} Hz バンド"
+  "eq.band": "{{freq}} Hz バンド",
+  "devices.failed": "{{name}} に再生を移せませんでした。",
+  "devices.failed.server_mismatch": "{{name}} は別の音楽サーバーまたはアカウントを使っているため、再生を移せません。",
+  "devices.failed.timeout": "再生中のデバイスが時間内に応答しなかったため、再生はそのままです。",
+  "speakers.otherAccount": "これらのアプリは別の音楽サーバーアドレスまたはアカウントを使っているため、スピーカーとの間で再生を移せません: {{names}}。同じアカウントを使い、詳細設定でサーバーアドレスをアプリと完全に同じ形で入力してください。"
 }

@@ -157,5 +157,9 @@
   "eq.preset": "Forhåndsinnstilling",
   "eq.custom": "Egendefinert",
   "eq.preGain": "Pre-gain",
-  "eq.band": "{{freq}} Hz-bånd"
+  "eq.band": "{{freq}} Hz-bånd",
+  "devices.failed": "Avspillingen kunne ikke flyttes til {{name}}.",
+  "devices.failed.server_mismatch": "{{name}} bruker en annen musikkserver eller konto, så avspillingen kan ikke flyttes dit.",
+  "devices.failed.timeout": "Enheten som spiller svarte ikke i tide, så avspillingen ble der den var.",
+  "speakers.otherAccount": "Disse appene bruker en annen musikkserveradresse eller konto, så avspillingen kan ikke flyttes mellom dem og høyttalerne: {{names}}. Bruk samme konto, og skriv under Avansert inn serveradressen nøyaktig slik den står i appen."
 }

@@ -157,5 +157,9 @@
   "eq.preset": "预设",
   "eq.custom": "自定义",
   "eq.preGain": "前置增益",
-  "eq.band": "{{freq}} Hz 频段"
+  "eq.band": "{{freq}} Hz 频段",
+  "devices.failed": "无法将播放切换到 {{name}}。",
+  "devices.failed.server_mismatch": "{{name}} 使用的是其他音乐服务器或账号，因此无法将播放切换过去。",
+  "devices.failed.timeout": "正在播放的设备没有及时响应，因此播放保持不变。",
+  "speakers.otherAccount": "这些应用使用的是其他音乐服务器地址或账号，因此播放无法在它们和音箱之间切换：{{names}}。请使用相同的账号，并在“高级”中按应用里的写法原样填写服务器地址。"
 }

@@ -12,6 +12,7 @@ const status = {
   hubUrl: '',
   hosts: ['192.168.1.20', 'http://192.168.1.21:49152/description.xml'],
   error: null,
+  otherAccount: [],
   speakers: [],
 };
 

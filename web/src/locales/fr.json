@@ -157,5 +157,9 @@
   "eq.preset": "Préréglage",
   "eq.custom": "Personnalisé",
   "eq.preGain": "Pré-gain",
-  "eq.band": "Bande {{freq}} Hz"
+  "eq.band": "Bande {{freq}} Hz",
+  "devices.failed": "La lecture n'a pas pu passer sur {{name}}.",
+  "devices.failed.server_mismatch": "{{name}} utilise un autre serveur de musique ou un autre compte, la lecture ne peut donc pas y passer.",
+  "devices.failed.timeout": "L'appareil en lecture n'a pas répondu à temps, la lecture est donc restée où elle était.",
+  "speakers.otherAccount": "Ces applis utilisent une autre adresse de serveur de musique ou un autre compte, la lecture ne peut donc pas passer entre elles et les enceintes : {{names}}. Utilisez le même compte et, sous Avancé, saisissez l'adresse du serveur exactement comme dans l'appli."
 }

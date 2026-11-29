@@ -158,5 +158,9 @@
   "eq.preset": "Preajuste",
   "eq.custom": "Personalizado",
   "eq.preGain": "Preamplificación",
-  "eq.band": "Banda de {{freq}} Hz"
+  "eq.band": "Banda de {{freq}} Hz",
+  "devices.failed": "La reproducción no pudo pasar a {{name}}.",
+  "devices.failed.server_mismatch": "{{name}} usa otro servidor de música u otra cuenta, así que la reproducción no puede pasar ahí.",
+  "devices.failed.timeout": "El dispositivo que reproduce no respondió a tiempo, así que la reproducción siguió donde estaba.",
+  "speakers.otherAccount": "Estas apps usan otra dirección del servidor de música u otra cuenta, así que la reproducción no puede pasar entre ellas y los altavoces: {{names}}. Usá la misma cuenta y, en Avanzado, ingresá la dirección del servidor exactamente como está en la app."
 }

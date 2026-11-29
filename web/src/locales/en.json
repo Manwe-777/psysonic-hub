@@ -157,5 +157,9 @@
   "eq.preset": "Preset",
   "eq.custom": "Custom",
   "eq.preGain": "Pre-gain",
-  "eq.band": "{{freq}} Hz band"
+  "eq.band": "{{freq}} Hz band",
+  "devices.failed": "Playback could not move to {{name}}.",
+  "devices.failed.server_mismatch": "{{name}} uses another music server or account, so playback cannot move there.",
+  "devices.failed.timeout": "The playing device did not answer in time, so playback stayed where it was.",
+  "speakers.otherAccount": "These apps use another music server address or account, so playback cannot move between them and the speakers: {{names}}. Use the same account, and under Advanced enter the server address exactly as the app has it."
 }

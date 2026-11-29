@@ -157,5 +157,9 @@
   "eq.preset": "Előbeállítás",
   "eq.custom": "Egyéni",
   "eq.preGain": "Előerősítés",
-  "eq.band": "{{freq}} Hz-es sáv"
+  "eq.band": "{{freq}} Hz-es sáv",
+  "devices.failed": "A lejátszás nem kerülhetett át ide: {{name}}.",
+  "devices.failed.server_mismatch": "{{name}} másik zeneszervert vagy fiókot használ, ezért a lejátszás nem kerülhet át oda.",
+  "devices.failed.timeout": "A lejátszó eszköz nem válaszolt időben, ezért a lejátszás ott maradt, ahol volt.",
+  "speakers.otherAccount": "Ezek az alkalmazások másik zeneszerver-címet vagy fiókot használnak, ezért a lejátszás nem kerülhet át köztük és a hangszórók között: {{names}}. Ugyanazt a fiókot használd, és a Speciális részben pontosan úgy add meg a szervercímet, ahogy az alkalmazásban szerepel."
 }

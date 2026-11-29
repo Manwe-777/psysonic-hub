@@ -1,5 +1,5 @@
 import { PROTOCOL } from '../../../shared/protocol.ts';
-import { BROWSE_TIMEOUT_MS, RECONNECT_MAX_MS, STORAGE } from '../constants.ts';
+import { BROWSE_TIMEOUT_MS, RECONNECT_MAX_MS, STORAGE, TRANSFER_FAILED_MS } from '../constants.ts';
 import { useHubStore } from '../store/useHubStore.ts';
 import type { BrowseRequest, BrowseResult, HubMessage, Notice } from '../types.ts';
 import { storage } from '../utils/storage.ts';
@@ -21,6 +21,7 @@ export class HubConnection {
   private ws: WebSocket | null = null;
   private retry = 0;
   private retryTimer: ReturnType<typeof setTimeout> | undefined;
+  private failedTimer: ReturnType<typeof setTimeout> | undefined;
   private ridSeq = 0;
   private readonly browseWaiters = new Map<string, (answer: BrowseAnswer) => void>();
   readonly deviceId: string;
@@ -112,6 +113,13 @@ export class HubConnection {
     });
   }
 
+  /** The hub refused a handoff (e.g. the target uses another music server account): say so for a while. */
+  private showTransferFailed(to: string, reason: string): void {
+    clearTimeout(this.failedTimer);
+    set({ transferFailed: { to, reason } });
+    this.failedTimer = setTimeout(() => set({ transferFailed: null }), TRANSFER_FAILED_MS);
+  }
+
   private detach(): void {
     if (!this.ws) return;
     this.ws.onopen = this.ws.onmessage = this.ws.onclose = null;
@@ -134,6 +142,8 @@ export class HubConnection {
         return set({ queues: { ...queues, [m.from]: m.queue } });
       case 'sync-config':
         return set({ syncConfig: m.config ?? {} });
+      case 'transfer-failed':
+        return this.showTransferFailed(m.to, m.reason);
       case 'browse-result':
         return this.answerBrowse(m.rid, { result: m.result, error: m.error });
     }

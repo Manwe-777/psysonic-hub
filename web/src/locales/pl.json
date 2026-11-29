@@ -157,5 +157,9 @@
   "eq.preset": "Preset",
   "eq.custom": "Własny",
   "eq.preGain": "Pre-gain",
-  "eq.band": "Pasmo {{freq}} Hz"
+  "eq.band": "Pasmo {{freq}} Hz",
+  "devices.failed": "Nie udało się przenieść odtwarzania na {{name}}.",
+  "devices.failed.server_mismatch": "{{name}} używa innego serwera muzyki lub konta, więc odtwarzanie nie może tam przejść.",
+  "devices.failed.timeout": "Odtwarzające urządzenie nie odpowiedziało na czas, więc odtwarzanie zostało tam, gdzie było.",
+  "speakers.otherAccount": "Te aplikacje używają innego adresu serwera muzyki lub innego konta, więc odtwarzanie nie może przechodzić między nimi a głośnikami: {{names}}. Użyj tego samego konta i w sekcji Zaawansowane wpisz adres serwera dokładnie tak, jak w aplikacji."
 }

@@ -69,6 +69,22 @@ export function serverKey(url: string, user: string): string {
   return crypto.createHash('sha256').update(`${normalizeUrl(url)}\n${user.trim().toLowerCase()}`).digest('hex');
 }
 
+/**
+ * The ways an address can be entered in a Psysonic app: the apps keep it as typed (adding http://
+ * only when they connect), so `music.example.com`, `http://...` and `https://...` hash differently.
+ */
+export function addressForms(raw: string): string[] {
+  const typed = raw.trim();
+  let u: URL;
+  try {
+    u = new URL(/^https?:\/\//i.test(typed) ? typed : `http://${typed}`);
+  } catch {
+    return [typed];
+  }
+  const bare = `${u.host}${u.pathname.replace(/\/+$/, '')}`;
+  return [...new Set([typed, `https://${bare}`, `http://${bare}`, bare])];
+}
+
 const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 const list = (v: unknown): Json[] => (Array.isArray(v) ? v : v && typeof v === 'object' ? [v as Json] : []);
@@ -256,8 +272,12 @@ export function createSubsonic(creds: SubsonicCredentials) {
     /** The server's own stream link (with auth): only the hub fetches it, speakers get a ticket instead. */
     streamUrl: (id: string) => link('stream', { id, format: 'raw' }),
     coverUrl: (id: string, size: number) => link('getCoverArt', { id, size }),
-    /** Hashes for the hub's server address and the address the apps use, like an app's main and alternate. */
-    serverKeys: (appUrl = '') => [...new Set([creds.url, appUrl].filter(Boolean).map((u) => serverKey(u, creds.user)))],
+    /**
+     * Hashes for the hub's server address and the address the apps use, like an app's main and
+     * alternate, each in every form an app may have it typed in.
+     */
+    serverKeys: (appUrl = '') =>
+      [...new Set([creds.url, appUrl].filter(Boolean).flatMap(addressForms).map((u) => serverKey(u, creds.user)))],
   };
 }
 

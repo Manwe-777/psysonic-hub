@@ -157,5 +157,9 @@
   "eq.preset": "Voreinstellung",
   "eq.custom": "Benutzerdefiniert",
   "eq.preGain": "Vorverstärkung",
-  "eq.band": "{{freq}}-Hz-Band"
+  "eq.band": "{{freq}}-Hz-Band",
+  "devices.failed": "Die Wiedergabe konnte nicht zu {{name}} wechseln.",
+  "devices.failed.server_mismatch": "{{name}} nutzt einen anderen Musikserver oder ein anderes Konto, daher kann die Wiedergabe nicht dorthin wechseln.",
+  "devices.failed.timeout": "Das spielende Gerät hat nicht rechtzeitig geantwortet, daher blieb die Wiedergabe, wo sie war.",
+  "speakers.otherAccount": "Diese Apps nutzen eine andere Musikserver-Adresse oder ein anderes Konto, daher kann die Wiedergabe nicht zwischen ihnen und den Lautsprechern wechseln: {{names}}. Verwende dasselbe Konto und gib unter „Erweitert“ die Serveradresse genau so ein, wie sie in der App steht."
 }

@@ -147,6 +147,8 @@ export interface SpeakerStatus {
   hubUrl: string;
   hosts: string[];
   error: string | null;
+  /** Connected apps on another music server address or account: playback cannot move between them and the speakers. */
+  otherAccount: string[];
   speakers: SpeakerInfo[];
 }
 export type SharedSettings = Record<string, Record<string, unknown>>;

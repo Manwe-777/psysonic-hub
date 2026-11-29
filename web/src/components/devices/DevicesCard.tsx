@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useHubStore } from '../../store/useHubStore.ts';
 import { DeviceTile } from './DeviceTile.tsx';
+import { TransferFailed } from './TransferFailed.tsx';
 
 export function DevicesCard() {
   const { t } = useTranslation();
@@ -15,6 +16,7 @@ export function DevicesCard() {
           <DeviceTile key={d.id} device={d} />
         ))}
       </div>
+      <TransferFailed />
       <div className="sub gap-top-sm">{devices.length ? '' : t('devices.none')}</div>
     </section>
   );

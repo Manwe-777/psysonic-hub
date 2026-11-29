@@ -157,5 +157,9 @@
   "eq.preset": "Preset",
   "eq.custom": "Aangepast",
   "eq.preGain": "Voorversterking",
-  "eq.band": "{{freq}} Hz-band"
+  "eq.band": "{{freq}} Hz-band",
+  "devices.failed": "Het afspelen kon niet naar {{name}} wisselen.",
+  "devices.failed.server_mismatch": "{{name}} gebruikt een andere muziekserver of een ander account, dus het afspelen kan daar niet naartoe.",
+  "devices.failed.timeout": "Het spelende apparaat antwoordde niet op tijd, dus het afspelen bleef waar het was.",
+  "speakers.otherAccount": "Deze apps gebruiken een ander muziekserveradres of een ander account, dus het afspelen kan niet wisselen tussen hen en de speakers: {{names}}. Gebruik hetzelfde account en vul onder Geavanceerd het serveradres precies zo in als in de app."
 }

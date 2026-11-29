@@ -30,6 +30,8 @@ export interface HubState {
   welcomed: boolean;
   /** Which page of the remote is shown. */
   page: Page;
+  /** The last handoff the hub refused, shown under "Play on" for a few seconds. */
+  transferFailed: { to: string; reason: string } | null;
 }
 
 export const initialHubState: HubState = {
@@ -44,6 +46,7 @@ export const initialHubState: HubState = {
   syncConfig: {},
   welcomed: false,
   page: 'remote',
+  transferFailed: null,
 };
 
 /** What the hub told this page. Written by the connection, read by the components. */
