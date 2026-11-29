@@ -225,7 +225,8 @@ assert.equal(fetched.bytes, 1024);
 assert.equal(fetched.type, 'audio/mpeg');
 assert.match(speaker.state.meta, /Northern Lights 2/, 'the speaker shows what plays');
 assert.match(speaker.state.meta, /albumArtURI>http:\/\/127\.0\.0\.1:5601\/speakers\/art\//);
-assert.ok(speaker.position() >= 12, 'it continues where the desktop was, not where the queue was last saved');
+// The hub seeks once the speaker really plays (many renderers ignore an earlier seek).
+await until('it continues where the desktop was, not where the queue was last saved', () => speaker.position() >= 12);
 const st = await until('the speaker reports playing', () => {
   const s = last(remote, 'state')?.state;
   return s?.from === wiim.id && s.playing && s;
