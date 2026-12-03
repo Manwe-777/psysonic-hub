@@ -49,7 +49,7 @@ const quick = createQuickConnect();
 const VERSION: string = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const streams = createStreams();
 const speakers = createSpeakers({
-  hub, library, streams, dataDir: cfg.dataDir, port: cfg.port, multicast: cfg.speakerMulticast, searchMs: cfg.speakerSearchMs,
+  hub, library, streams, dataDir: cfg.dataDir, port: cfg.port, token: deviceToken.get, multicast: cfg.speakerMulticast, searchMs: cfg.speakerSearchMs,
 });
 
 const HELLO_TIMEOUT_MS = 5000;
@@ -194,6 +194,7 @@ function handleTokenSettings(req: http.IncomingMessage, res: http.ServerResponse
   if (deviceToken.source === 'env') return sendJson(res, 409, { error: 'token_from_env' });
   const token = deviceToken.regenerate();
   quick.clear(); // a code confirmed for the old token must not hand out the new one
+  speakers.tokenChanged();
   for (const c of wss.clients as Set<Conn>) if (c.byToken) c.close(4005, 'token changed');
   console.log('[hub] the device token was regenerated; devices using the old one were disconnected');
   return sendJson(res, 200, { token, source: deviceToken.source });
