@@ -586,6 +586,12 @@ export function createSpeakerPlayer(d: SpeakerDeps) {
   }
 
   // ---- life cycle ----
+  /** New keys (the device token changed): the hub compares the speaker with the apps by them. */
+  function setServerKeys(keys: string[]) {
+    d.serverKeys = keys;
+    if (joined) hub.setServer(deviceId, keys);
+  }
+
   function join(): boolean {
     const out = hub.join(deviceId, { ws: socket, name: d.name, kind: 'speaker', server: d.serverKeys });
     if (out.error) {
@@ -611,7 +617,7 @@ export function createSpeakerPlayer(d: SpeakerDeps) {
   }
 
   return {
-    id: deviceId, join, leave, queue,
+    id: deviceId, join, leave, setServerKeys, queue,
     get playing() { return playing; },
     get offline() { return failures >= OFFLINE_AFTER; },
     /** For tests: wait until everything queued so far is done. */

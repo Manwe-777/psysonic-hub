@@ -94,12 +94,14 @@ export interface SpeakersOptions {
   streams: Streams;
   dataDir: string;
   port: number;
+  /** The device token: the salt of the speakers' server keys. */
+  token: () => string;
   /** Multicast search (off in tests, which give the speakers' addresses). */
   multicast?: boolean;
   searchMs?: number;
 }
 
-export function createSpeakers({ hub, library, streams, dataDir, port, multicast = true, searchMs = SEARCH_MS }: SpeakersOptions) {
+export function createSpeakers({ hub, library, streams, dataDir, port, token, multicast = true, searchMs = SEARCH_MS }: SpeakersOptions) {
   const file = dataDir ? path.join(dataDir, 'speakers.json') : '';
   let settings: SpeakerSettings = { ...EMPTY };
   if (file) {
@@ -175,7 +177,7 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
     if (!subsonic || speakers.has(info.udn)) return; // switched off or found twice meanwhile
     entry.player = createSpeakerPlayer({
       hub, library, streams, subsonic, renderer: createRenderer(info),
-      deviceId: idFor(info.udn), name, serverKeys: subsonic.serverKeys(settings.appUrl),
+      deviceId: idFor(info.udn), name, serverKeys: subsonic.serverKeys(settings.appUrl, token()),
       hubBase: () => entry.hubBase,
     });
     speakers.set(info.udn, entry);
@@ -325,7 +327,7 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
       ...rest,
       hasPassword: !!password,
       error,
-      otherAccount: subsonic ? hub.appsOnOtherAccount(subsonic.serverKeys(settings.appUrl)) : [],
+      otherAccount: subsonic ? hub.appsOnOtherAccount(subsonic.serverKeys(settings.appUrl, token())) : [],
       connection: connection(),
       speakers: [...speakers.values()].map((e) => ({
         id: e.player.id, name: e.info.name, label: e.label, model: [e.info.manufacturer, e.info.model].filter(Boolean).join(' '),
@@ -363,5 +365,12 @@ export function createSpeakers({ hub, library, streams, dataDir, port, multicast
     }
   }
 
-  return { configure, status, stop, search: checkNow, test: testLogin };
+  /** The device token changed: the apps reconnect with keys salted by the new one, so the speakers follow. */
+  function tokenChanged() {
+    if (!subsonic) return;
+    const keys = subsonic.serverKeys(settings.appUrl, token());
+    for (const e of speakers.values()) e.player.setServerKeys(keys);
+  }
+
+  return { configure, status, stop, search: checkNow, test: testLogin, tokenChanged };
 }

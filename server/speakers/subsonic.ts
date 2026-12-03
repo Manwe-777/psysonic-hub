@@ -64,9 +64,27 @@ export function normalizeUrl(raw: string): string {
   }
 }
 
-/** The "music server + account" hash the Psysonic apps send, so handoffs only match the same account. */
-export function serverKey(url: string, user: string): string {
-  return crypto.createHash('sha256').update(`${normalizeUrl(url)}\n${user.trim().toLowerCase()}`).digest('hex');
+const KEY_SALT_PREFIX = 'psysonic-hub-server-key:';
+const KEY_ITERATIONS = 100_000;
+const KEY_CACHE_LIMIT = 64;
+/** The slow hash runs once per token + address + user; later calls take the cached key. */
+const keyCache = new Map<string, string>();
+
+/**
+ * The "music server + account" key the Psysonic apps send, so handoffs only match the same account:
+ * PBKDF2-HMAC-SHA256 salted with the hub's device token (docs/PROTOCOL.md, "Server keys").
+ */
+export function serverKey(url: string, user: string, token: string): string {
+  const secret = `${normalizeUrl(url)}\n${user.trim().toLowerCase()}`;
+  const salt = `${KEY_SALT_PREFIX}${token.trim()}`;
+  const id = `${salt}\u0000${secret}`;
+  let key = keyCache.get(id);
+  if (!key) {
+    if (keyCache.size >= KEY_CACHE_LIMIT) keyCache.clear();
+    key = crypto.pbkdf2Sync(secret, salt, KEY_ITERATIONS, 32, 'sha256').toString('hex');
+    keyCache.set(id, key);
+  }
+  return key;
 }
 
 /**
@@ -280,8 +298,8 @@ export function createSubsonic(creds: SubsonicCredentials) {
      * Hashes for the hub's server address and the address the apps use, like an app's main and
      * alternate, each in every form an app may have it typed in.
      */
-    serverKeys: (appUrl = '') =>
-      [...new Set([creds.url, appUrl].filter(Boolean).flatMap(addressForms).map((u) => serverKey(u, creds.user)))],
+    serverKeys: (appUrl: string, token: string) =>
+      [...new Set([creds.url, appUrl].filter(Boolean).flatMap(addressForms).map((u) => serverKey(u, creds.user, token)))],
   };
 }
 

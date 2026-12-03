@@ -2,7 +2,6 @@
 // speaker and a pretend music server (tools/fakespeaker.ts, tools/fakesubsonic.ts).
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -127,19 +126,23 @@ const ids = (q: SpeakerQueue) => q.songs.map((s) => s.id);
   assert.equal(cleanSettings({ enabled: false, hosts: ['10.0.0.5', 'http://x/d.xml', 'bad host!'] }, saved).error, 'bad_hosts');
   assert.equal(cleanSettings({ enabled: false }, saved).settings!.enabled, false, 'switching off needs nothing else');
 
-  // The same hash the Psysonic apps send (sha256 of "normalized address \n lower-case user").
+  // The same key the Psysonic apps send: the hub's documented test vector (docs/PROTOCOL.md, "Server keys").
+  const VECTOR_TOKEN = '0123456789abcdef0123456789abcdef0123456789abcdef';
   assert.equal(normalizeUrl(' HTTPS://Music.Example.com/navidrome/ '), 'https://music.example.com/navidrome');
-  const expected = crypto.createHash('sha256').update('https://music.example.com/navidrome\nalice').digest('hex');
-  assert.equal(serverKey('https://Music.example.com/navidrome/', ' Alice '), expected);
+  assert.equal(
+    serverKey('https://Music.Example.com:4533/navidrome/', ' Alice ', VECTOR_TOKEN),
+    'aeb898a40daab0329dcebcc2a3d0fbb27614e59b05750dc805232be20a5ae3d7',
+  );
+  assert.notEqual(serverKey('https://music.example.com', 'alice', 'another-token-1234'), serverKey('https://music.example.com', 'alice', VECTOR_TOKEN), 'another hub, another key');
 
   // The apps hash the address as it was typed (they add http:// only when they connect), so a speaker
   // carries a key for every way the same address can be typed, and still none for another server.
-  const speakerKeys = createSubsonic({ url: 'http://192.168.1.5:4533', user: 'Alice', password: 'x' }).serverKeys('https://Music.Example.com/');
+  const speakerKeys = createSubsonic({ url: 'http://192.168.1.5:4533', user: 'Alice', password: 'x' }).serverKeys('https://Music.Example.com/', VECTOR_TOKEN);
   for (const typed of ['192.168.1.5:4533', 'http://192.168.1.5:4533/', 'https://192.168.1.5:4533', 'music.example.com', 'Music.Example.com/', 'http://music.example.com']) {
-    assert.ok(speakerKeys.includes(serverKey(typed, 'alice')), `an app with "${typed}" matches the speakers`);
+    assert.ok(speakerKeys.includes(serverKey(typed, 'alice', VECTOR_TOKEN)), `an app with "${typed}" matches the speakers`);
   }
-  assert.equal(speakerKeys.includes(serverKey('192.168.1.6:4533', 'alice')), false, 'another server does not match');
-  assert.equal(speakerKeys.includes(serverKey('192.168.1.5:4533', 'bob')), false, 'another account does not match');
+  assert.equal(speakerKeys.includes(serverKey('192.168.1.6:4533', 'alice', VECTOR_TOKEN)), false, 'another server does not match');
+  assert.equal(speakerKeys.includes(serverKey('192.168.1.5:4533', 'bob', VECTOR_TOKEN)), false, 'another account does not match');
   // What answered at each address entered by hand.
   const facts = {
     speakers: [
@@ -222,7 +225,7 @@ assert.equal((await settings({ ...login, password: 'wrong' })).body.error, 'unau
 assert.equal((await settings({ ...login, url: 'http://127.0.0.1:1' , password: 'x' })).body.error, 'unreachable');
 assert.equal(fs.existsSync(path.join(dataDir, 'speakers.json')), false);
 
-const keys = [serverKey(music.url, music.user)];
+const keys = [serverKey(music.url, music.user, TOKEN)];
 const desk = await connect('desk-0001', 'desktop', keys);
 const remote = await connect('remote-01', 'web');
 const saved = await settings({ ...login, password: music.password });
@@ -257,8 +260,8 @@ assert.ok((await settings()).body.speakers.every((x) => x.online), 'both speaker
 // An app with the server address typed without http:// shares the speakers' account; an app on
 // another account is named in the settings, since playback cannot move between it and the speakers.
 const bareAddress = new URL(music.url).host;
-const phone = await connect('phone-001', 'phone', [serverKey(bareAddress, music.user)]);
-const other = await connect('other-001', 'desktop', [serverKey('http://elsewhere:4533', music.user)]);
+const phone = await connect('phone-001', 'phone', [serverKey(bareAddress, music.user, TOKEN)]);
+const other = await connect('other-001', 'desktop', [serverKey('http://elsewhere:4533', music.user, TOKEN)]);
 assert.deepEqual((await settings()).body.otherAccount, ['other-001']);
 send(other, { t: 'transfer', to: wiim.id, fresh: true }); // a song picked in the app
 assert.equal((await until('the hub refuses', () => last(other, 'transfer-failed'))).reason, 'server_mismatch');
