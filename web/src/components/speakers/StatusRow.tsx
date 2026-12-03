@@ -7,7 +7,7 @@ import { relativeTime } from '../../utils/relativeTime.ts';
 export function StatusRow({ label, line }: { label: string; line: StatusLine }) {
   const { t, i18n } = useTranslation();
   const when = line.ago === null ? '' : t(line.agoKey ?? '', { when: relativeTime(line.ago, i18n.language) });
-  const details = [line.note, line.detail && t(line.detail, line.detailParams), when].filter(Boolean);
+  const details = [line.note, line.detail && t(line.detail, line.detailParams ?? {}), when].filter(Boolean);
 
   return (
     <div className={`status-row ${line.tone}`}>
