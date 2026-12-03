@@ -115,5 +115,13 @@
   "empty.connect": "Connect a player",
   "queue.empty": "Nothing queued",
   "queue.emptyHint": "Pick an album, playlist or song from the library to start.",
-  "library.index": "Jump to letter"
+  "library.index": "Jump to letter",
+  "eq.title": "Equalizer",
+  "eq.of": "On {{name}}",
+  "eq.player": "Player",
+  "eq.on": "On",
+  "eq.preset": "Preset",
+  "eq.custom": "Custom",
+  "eq.preGain": "Pre-gain",
+  "eq.band": "{{freq}} Hz band"
 }

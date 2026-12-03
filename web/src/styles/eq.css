@@ -1,0 +1,101 @@
+/* equalizer */
+.eq-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.eq select,
+.eq-player select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.eq-player select {
+  min-width: 0;
+  flex: 1;
+}
+.eq select:focus,
+.eq-player select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+.eq-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+}
+.eq-on {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.eq-pre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.eq-pre .sub {
+  flex: none;
+  white-space: nowrap;
+}
+.eq-pre input {
+  margin: 8px 0;
+}
+.eq-db {
+  flex: none;
+  min-width: 3.2em;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text-2);
+}
+.eq-bands {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.eq-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.eq-band .sub {
+  font-size: 11px;
+}
+.eq-band .eq-db {
+  min-width: 0;
+  font-size: 11px;
+}
+/* a band fills from its 0 dB middle towards the thumb */
+input[type='range'].vertical {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 6px;
+  height: 150px;
+  margin: 4px 0;
+  background: linear-gradient(
+    to top,
+    var(--bg-hover) min(var(--fill, 50%), 50%),
+    var(--accent) min(var(--fill, 50%), 50%),
+    var(--accent) max(var(--fill, 50%), 50%),
+    var(--bg-hover) max(var(--fill, 50%), 50%)
+  );
+}
+.eq-off .eq-pre,
+.eq-off .eq-bands {
+  opacity: 0.5;
+}

@@ -15,7 +15,7 @@ The first message must be `hello` within 5 seconds:
 - `castId`: the first 32 hex digits (lowercase) of the SHA-256 of the receiver's Cast device ID (`CastDevice.getDeviceId()` on Android, the ID Google Cast itself uses to tell whether two receivers are the same device). Every phone sends the same value for the same receiver; it does not change with the receiver's address or name, and the hub never sees the ID itself. The hub lists a receiver once even when several phones announce it: the copy that plays, else the one announced first; the others step in when it leaves. Test value: device ID `0123456789abcdef0123456789abcdef` → `3eb1bd439947eb762998e566ccc2e099`. Other values are ignored.
 - `server` (optional): up to 4 server keys that identify the music server + account this device uses, one for the main and one for the alternate address (see [Server keys](#server-keys)). The hub never sees the address, only compares keys. Devices without it count as compatible.
 
-The hub answers with `welcome`: `{ t, v, you, devices, state, settings, syncConfig, syncCatalog, serverCheck, queues }`. `queues` maps device ids to the latest queue window each player reported. Each entry of `devices` is `{ id, name, kind, active, server }`, plus `follower`, `groupCapable`, `castFrom` and `fixedVolume` when they apply. `fixedVolume: true` (phones and TVs, not Cast receivers): the device sets its volume with its own buttons; the hub drops `volume` commands to it, so remotes should not offer a volume slider for it.
+The hub answers with `welcome`: `{ t, v, you, devices, state, settings, syncConfig, syncCatalog, serverCheck, queues }`. `queues` maps device ids to the latest queue window each player reported. Each entry of `devices` is `{ id, name, kind, active, server }`, plus `follower`, `groupCapable`, `castFrom`, `fixedVolume` and `eq` (the player's equalizer, for players that report one) when they apply. `fixedVolume: true` (phones and TVs, not Cast receivers): the device sets its volume with its own buttons; the hub drops `volume` commands to it, so remotes should not offer a volume slider for it.
 
 ## Device messages (players)
 
@@ -32,6 +32,7 @@ The hub answers with `welcome`: `{ t, v, you, devices, state, settings, syncConf
 | `queue-changed` | The shared queue changed (already saved to the music server). Relayed to the others. |
 | `settings` `{ category, value, init? }` | A settings category changed. `init: true` only fills an empty slot. |
 | `cast-ended` | A Cast receiver device: the phone stopped casting. If it was playing, playback is marked stopped and no device is active. |
+| `eq` `{ eq: { enabled, preGain, gains, preset }, init? }` | This player's equalizer, for players that let the hub control it: `gains` are the 10 bands (31, 62, 125, 250, 500 Hz, 1, 2, 4, 8, 16 kHz) in dB from -12 to 12, `preGain` -30 to 6 dB, `preset` a name or `null`. Sent on connect with `init: true` and after every change. The hub remembers each player's last EQ; when an `init` report differs from it (the player restarted with its default), the hub answers with an `eq` command holding the remembered one. Shown to everyone in the player's `devices` entry. |
 | `ping` | Answered with `pong`. |
 
 ## Messages any device can send
@@ -50,6 +51,7 @@ Queue and library commands (players that support them; others ignore them):
 | `playIndex` | `{ index, trackId }` | Play that absolute queue position. Ignored when the track there is no longer `trackId`. |
 | `moveQueue` | `{ from, to, trackId }` | Move the track at absolute position `from` so it ends up at `to` (taken out, then put back), keeping the current track playing. Ignored when the track at `from` is no longer `trackId` or `to` is outside the queue. The player then reports its new `queue`. |
 | `playItem` | `{ kind, id, mode, index? }` | `kind`: `album`, `playlist` or `song`. `mode`: `play` (replace the queue, starting at `index`), `next` (play after the current track) or `add` (append). |
+| `eq` | `{ enabled?, preGain?, gains?, preset? }` | Change the equalizer of a player that reports one; fields left out stay as they are. The player clamps the values, applies them and reports its new `eq`. While a slider is dragged, send at most about 10 per second. |
 
 ## Messages from the hub
 

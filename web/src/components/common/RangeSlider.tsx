@@ -12,6 +12,7 @@ interface Props {
   /** Greyed out and not operable (the reason goes in the element `describedBy` names). */
   disabled?: boolean;
   describedBy?: string;
+  className?: string;
   onInput: (value: number) => void;
   onCommit: (value: number) => void;
   onCancel: () => void;
@@ -27,6 +28,7 @@ export function RangeSlider({
   id,
   disabled,
   describedBy,
+  className,
   onInput,
   onCommit,
   onCancel,
@@ -52,6 +54,7 @@ export function RangeSlider({
     <input
       ref={ref}
       id={id}
+      className={className}
       type="range"
       min={min}
       max={max}

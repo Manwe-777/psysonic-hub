@@ -9,7 +9,7 @@
     max-width: 1200px;
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto auto; /* row 3 absorbs the height difference between the columns */
+    grid-template-rows: auto auto auto 1fr auto auto; /* row 4 absorbs the height difference between the columns */
     column-gap: 20px;
     align-items: start;
   }
@@ -23,7 +23,7 @@
   }
   footer {
     grid-column: 1 / -1;
-    grid-row: 5;
+    grid-row: 6;
   }
 
   #login {
@@ -43,7 +43,7 @@
     margin-top: 6vh;
   }
 
-  /* remote: player and devices on the left, the queue beside them, the library across the bottom */
+  /* remote: player, devices and equalizer on the left, the queue beside them, the library across the bottom */
   #main {
     grid-column: 1;
     grid-row: 2;
@@ -53,9 +53,13 @@
     grid-column: 1;
     grid-row: 3;
   }
+  #eqCard {
+    grid-column: 1;
+    grid-row: 4;
+  }
   #queueCard {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 2 / span 3;
     align-self: stretch;
     display: flex;
     flex-direction: column;
@@ -70,7 +74,7 @@
   }
   #libraryCard {
     grid-column: 1 / -1;
-    grid-row: 4;
+    grid-row: 5;
     min-width: 0;
   }
 

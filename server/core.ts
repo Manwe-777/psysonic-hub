@@ -7,8 +7,9 @@ import path from 'node:path';
 
 import type { WebSocket } from 'ws';
 
-import type { Device, DeviceKind, PlayerState, QueueTrack, QueueWindow, RelayedState, SyncCategory } from '../shared/protocol.ts';
+import type { Device, DeviceKind, PlayerEq, PlayerState, QueueTrack, QueueWindow, RelayedState, SyncCategory } from '../shared/protocol.ts';
 import { PROTOCOL } from '../shared/protocol.ts';
+import { cleanEq, createEqMemory, sameEq } from './eq.ts';
 
 export { PROTOCOL };
 
@@ -25,6 +26,7 @@ interface DeviceEntry {
   server: string[];
   state: (PlayerState & { ts: number }) | null; // the latest state THIS device reported
   queue: QueueWindow | null; // the latest queue window THIS device reported
+  eq: PlayerEq | null; // the player's equalizer, when it reported one
 }
 interface Cover { trackId: string; mime: string; buf: Buffer; etag: string }
 interface PendingTransfer {
@@ -85,6 +87,8 @@ export function createHub({ dataDir = '', maxDevices = 16, serverCheck = true, y
   let pending: PendingTransfer | null = null; // in-flight transfer
   let lastTakeover: { to: string; by: string } | null = null; // the transfer that was just handed to a device
   let cover: Cover | null = null;
+
+  const eqMemory = createEqMemory(dataDir);
 
   // ---- shared settings (persisted when a data dir is set) ----
   const settingsFile = dataDir ? path.join(dataDir, 'settings.json') : '';
@@ -186,7 +190,7 @@ export function createHub({ dataDir = '', maxDevices = 16, serverCheck = true, y
   };
   const deviceList = (): Device[] => {
     const hidden = duplicateCasts();
-    return [...devices].filter(([id]) => !hidden.has(id)).map(([id, d]) => ({ id, name: d.name, kind: d.kind, active: id === activeId, follower: followers.has(id), groupCapable: capable.has(id), castFrom: d.castFrom, fixedVolume: volumeLocked(d) || undefined, server: d.server }));
+    return [...devices].filter(([id]) => !hidden.has(id)).map(([id, d]) => ({ id, name: d.name, kind: d.kind, active: id === activeId, follower: followers.has(id), groupCapable: capable.has(id), castFrom: d.castFrom, fixedVolume: volumeLocked(d) || undefined, server: d.server, ...(d.eq ? { eq: d.eq } : {}) }));
   };
   /** Can these two devices share a queue? (same music server + account, when both say which) */
   const compatible = (aId: string, bId: string) => !serverCheck || serversMatch(devices.get(aId)?.server, devices.get(bId)?.server);
@@ -218,6 +222,7 @@ export function createHub({ dataDir = '', maxDevices = 16, serverCheck = true, y
       server: cleanServerKeys(server),
       state: null, // the latest state THIS device reported (relative REST commands start from it)
       queue: null, // the latest queue window THIS device reported
+      eq: null,
     });
     send(ws, {
       t: 'welcome', v: PROTOCOL, you: id, devices: deviceList(), state: lastState,
@@ -294,6 +299,25 @@ export function createHub({ dataDir = '', maxDevices = 16, serverCheck = true, y
     events.emit('change', 'queue');
     return true;
   }
+  /**
+   * A player reported its equalizer. `init` = "this is what I start with": when the hub remembers
+   * another EQ for this player (it restarted with its default), the player is told to use that one.
+   */
+  function reportEq(id: string, raw: unknown, init: boolean) {
+    const d = devices.get(id);
+    const eq = cleanEq(raw);
+    if (!d || !eq || d.kind === 'web') return;
+    const remembered = eqMemory.get(id);
+    if (init && remembered) {
+      d.eq = remembered;
+      if (!sameEq(remembered, eq)) send(d.ws, { t: 'command', from: 'hub', action: 'eq', args: remembered });
+    } else {
+      d.eq = eq;
+      eqMemory.set(id, eq);
+    }
+    announceDevices();
+  }
+
   const activeDeviceId = () => (activeId && devices.has(activeId) ? activeId : null);
   /** A connected player, for requests any player can answer: the active one first. */
   const anyPlayer = () => activeDeviceId() ?? [...devices].find(([, d]) => d.kind !== 'web')?.[0] ?? null;
@@ -527,7 +551,7 @@ export function createHub({ dataDir = '', maxDevices = 16, serverCheck = true, y
       volume: s?.volume ?? null,
       shuffle: s?.shuffle ?? null,
       repeat: s?.repeat ?? null,
-      devices: deviceList().filter((d) => d.kind !== 'web').map(({ server: _server, ...d }) => d),
+      devices: deviceList().filter((d) => d.kind !== 'web').map(({ server: _server, eq: _eq, ...d }) => d),
     };
   }
 
@@ -634,7 +658,7 @@ export function createHub({ dataDir = '', maxDevices = 16, serverCheck = true, y
 
   return {
     events, CATALOG, deviceList, broadcast, send,
-    castEnded, selectOutput, join, leave, setServer, reportState, reportQueue, activeDeviceId, anyPlayer, isPlayer, serverKeys, notify, command, transfer, yielded, takeoverFailed, relayToCompatible,
+    castEnded, selectOutput, join, leave, setServer, reportState, reportQueue, reportEq, activeDeviceId, anyPlayer, isPlayer, serverKeys, notify, command, transfer, yielded, takeoverFailed, relayToCompatible,
     updateSettings, setSyncConfig, setCover, getCover,
     snapshot, apiCommand, apiTransfer, resolveDevice,
     relaySettings: (cat: string, value: unknown, fromId: string) => broadcast({ t: 'settings', category: cat, value }, fromId),
