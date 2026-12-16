@@ -184,5 +184,13 @@
   "update.current": "Je gebruikt {{current}}.",
   "update.whatsNew": "Wat is er nieuw?",
   "update.howTo": "Zo werk je bij",
-  "update.folderHint": "Voer dit uit in de map met je docker-compose.yml."
+  "update.folderHint": "Voer dit uit in de map met je docker-compose.yml.",
+  "eq.title": "Equalizer",
+  "eq.of": "Op {{name}}",
+  "eq.player": "Speler",
+  "eq.on": "Aan",
+  "eq.preset": "Voorinstelling",
+  "eq.custom": "Aangepast",
+  "eq.preGain": "Voorversterking",
+  "eq.band": "{{freq}} Hz-band"
 }

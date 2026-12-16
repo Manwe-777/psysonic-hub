@@ -184,5 +184,13 @@
   "update.current": "Използвате {{current}}.",
   "update.whatsNew": "Какво ново?",
   "update.howTo": "Как да обновите",
-  "update.folderHint": "Изпълнете в папката с вашия docker-compose.yml."
+  "update.folderHint": "Изпълнете в папката с вашия docker-compose.yml.",
+  "eq.title": "Еквалайзер",
+  "eq.of": "На {{name}}",
+  "eq.player": "Плейър",
+  "eq.on": "Вкл.",
+  "eq.preset": "Предварителна настройка",
+  "eq.custom": "Персонализирана",
+  "eq.preGain": "Предусилване",
+  "eq.band": "Лента {{freq}} Hz"
 }

@@ -186,5 +186,13 @@
   "update.current": "Używasz wersji {{current}}.",
   "update.whatsNew": "Co nowego?",
   "update.howTo": "Jak zaktualizować",
-  "update.folderHint": "Uruchom to w folderze z plikiem docker-compose.yml."
+  "update.folderHint": "Uruchom to w folderze z plikiem docker-compose.yml.",
+  "eq.title": "Korektor",
+  "eq.of": "Na {{name}}",
+  "eq.player": "Odtwarzacz",
+  "eq.on": "Wł.",
+  "eq.preset": "Ustawienie wstępne",
+  "eq.custom": "Własne",
+  "eq.preGain": "Przedwzmocnienie",
+  "eq.band": "Pasmo {{freq}} Hz"
 }

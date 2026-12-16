@@ -186,5 +186,13 @@
   "update.current": "У вас версія {{current}}.",
   "update.whatsNew": "Що нового?",
   "update.howTo": "Як оновити",
-  "update.folderHint": "Виконайте в теці з вашим docker-compose.yml."
+  "update.folderHint": "Виконайте в теці з вашим docker-compose.yml.",
+  "eq.title": "Еквалайзер",
+  "eq.of": "На {{name}}",
+  "eq.player": "Плеєр",
+  "eq.on": "Увімк.",
+  "eq.preset": "Пресет",
+  "eq.custom": "Власний",
+  "eq.preGain": "Передпідсилення",
+  "eq.band": "Смуга {{freq}} Гц"
 }

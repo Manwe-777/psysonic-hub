@@ -183,5 +183,13 @@
   "update.current": "你正在使用 {{current}}。",
   "update.whatsNew": "新功能",
   "update.howTo": "如何更新",
-  "update.folderHint": "在 docker-compose.yml 所在的文件夹中运行。"
+  "update.folderHint": "在 docker-compose.yml 所在的文件夹中运行。",
+  "eq.title": "均衡器",
+  "eq.of": "在 {{name}} 上",
+  "eq.player": "播放器",
+  "eq.on": "开启",
+  "eq.preset": "预设",
+  "eq.custom": "自定义",
+  "eq.preGain": "前级增益",
+  "eq.band": "{{freq}} Hz 频段"
 }

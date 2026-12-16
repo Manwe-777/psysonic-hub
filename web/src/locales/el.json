@@ -184,5 +184,13 @@
   "update.current": "Χρησιμοποιείτε την {{current}}.",
   "update.whatsNew": "Τι νέο υπάρχει;",
   "update.howTo": "Πώς γίνεται η ενημέρωση",
-  "update.folderHint": "Εκτελέστε το στον φάκελο με το docker-compose.yml σας."
+  "update.folderHint": "Εκτελέστε το στον φάκελο με το docker-compose.yml σας.",
+  "eq.title": "Ισοσταθμιστής",
+  "eq.of": "Στο {{name}}",
+  "eq.player": "Συσκευή αναπαραγωγής",
+  "eq.on": "Ενεργό",
+  "eq.preset": "Προεπιλογή",
+  "eq.custom": "Προσαρμοσμένο",
+  "eq.preGain": "Προενίσχυση",
+  "eq.band": "Ζώνη {{freq}} Hz"
 }
