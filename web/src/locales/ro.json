@@ -185,5 +185,13 @@
   "update.current": "Folosești {{current}}.",
   "update.whatsNew": "Ce este nou?",
   "update.howTo": "Cum actualizezi",
-  "update.folderHint": "Rulează în dosarul cu docker-compose.yml."
+  "update.folderHint": "Rulează în dosarul cu docker-compose.yml.",
+  "eq.title": "Egalizator",
+  "eq.of": "Pe {{name}}",
+  "eq.player": "Player",
+  "eq.on": "Pornit",
+  "eq.preset": "Presetare",
+  "eq.custom": "Personalizat",
+  "eq.preGain": "Preamplificare",
+  "eq.band": "Banda de {{freq}} Hz"
 }

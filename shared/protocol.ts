@@ -21,6 +21,19 @@ export interface Device {
   server: string[];
   /** The device's room (one per music server + account); players only. */
   room?: string;
+  /** The player's equalizer, when it has one it lets the hub control. */
+  eq?: PlayerEq;
+}
+
+/** A player's 10-band equalizer (bands at 31, 62, 125, 250, 500 Hz, 1, 2, 4, 8 and 16 kHz). */
+export interface PlayerEq {
+  enabled: boolean;
+  /** dB, -30 to 6, applied before the bands. */
+  preGain: number;
+  /** dB per band, -12 to 12. */
+  gains: number[];
+  /** The preset these values came from, or null once a band was moved. */
+  preset: string | null;
 }
 
 /** A newer released hub version (docs/PROTOCOL.md, "Update notice"). */

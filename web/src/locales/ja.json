@@ -183,5 +183,13 @@
   "update.current": "現在のバージョン: {{current}}",
   "update.whatsNew": "新機能",
   "update.howTo": "アップデート方法",
-  "update.folderHint": "docker-compose.yml があるフォルダーで実行してください。"
+  "update.folderHint": "docker-compose.yml があるフォルダーで実行してください。",
+  "eq.title": "イコライザー",
+  "eq.of": "{{name}} で",
+  "eq.player": "プレーヤー",
+  "eq.on": "オン",
+  "eq.preset": "プリセット",
+  "eq.custom": "カスタム",
+  "eq.preGain": "プリアンプ",
+  "eq.band": "{{freq}} Hz バンド"
 }

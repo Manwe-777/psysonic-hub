@@ -184,5 +184,13 @@
   "update.current": "A(z) {{current}} verziót használod.",
   "update.whatsNew": "Újdonságok",
   "update.howTo": "Így frissíthetsz",
-  "update.folderHint": "Futtasd abban a mappában, ahol a docker-compose.yml van."
+  "update.folderHint": "Futtasd abban a mappában, ahol a docker-compose.yml van.",
+  "eq.title": "Hangszínszabályzó",
+  "eq.of": "Itt: {{name}}",
+  "eq.player": "Lejátszó",
+  "eq.on": "Be",
+  "eq.preset": "Előbeállítás",
+  "eq.custom": "Egyéni",
+  "eq.preGain": "Előerősítés",
+  "eq.band": "{{freq}} Hz-es sáv"
 }

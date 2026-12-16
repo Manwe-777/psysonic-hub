@@ -6,6 +6,7 @@
 //   give    -> move playback back to the desktop
 //   play    -> start "playing" locally (desktop should get told to pause)
 //   pause   -> stop playing locally
+// It also has an equalizer the hub can control (like psysonic-headless), starting flat.
 import readline from 'node:readline';
 // A tiny solid-colour PNG, uploaded as the "cover" whenever this fake player starts playing.
 import zlib from 'node:zlib';
@@ -29,9 +30,10 @@ const url = process.argv[2] || 'ws://127.0.0.1:5533/ws';
 const ME = 'fake-phone-0001';
 const ws = new WebSocket(url) as TestSocket;
 let devices = [];
-import type { PlayerState } from '../shared/protocol.ts';
+import type { PlayerEq, PlayerState } from '../shared/protocol.ts';
 let track: PlayerState = { trackId: 'fake', title: '(fake track)', artist: 'Fake phone', durationSec: 240, volume: 0.5 };
 let playing = false;
+let eq: PlayerEq = { enabled: false, preGain: 0, gains: Array(10).fill(0), preset: 'Flat' };
 const LIST = ['Fake track 1', 'Fake track 2', 'Fake track 3', 'Fake track 4', 'Fake track 5'];
 let idx = 0;
 const setTrack = (i, title = undefined) => {
@@ -62,6 +64,7 @@ ws.on('message', (d) => {
   switch (m.t) {
     case 'welcome':
     case 'devices':
+      if (m.t === 'welcome') send({ t: 'eq', eq, init: true });
       devices = m.devices;
       log('devices:', devices.map((x) => `${x.name}${x.active ? ' ▶' : ''}`).join(' | '));
       break;
@@ -94,6 +97,11 @@ ws.on('message', (d) => {
       if (m.action === 'seek') { pos = Number(m.args?.positionSec) || 0; posAt = Date.now(); report(); }
       if (m.action === 'shuffle') { track = { ...track, shuffle: m.args?.value === true }; report(); }
       if (m.action === 'repeat') { track = { ...track, repeat: m.args?.value }; report(); }
+      if (m.action === 'eq') {
+        eq = { ...eq, ...m.args };
+        log(`eq: ${eq.enabled ? 'on' : 'off'} ${eq.preset ?? 'custom'} pre ${eq.preGain} [${eq.gains.join(' ')}]`);
+        send({ t: 'eq', eq });
+      }
       if (m.action === 'volume') { track = { ...track, volume: Number(m.args?.volume) }; report(); }
       break;
   }

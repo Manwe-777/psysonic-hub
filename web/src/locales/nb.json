@@ -184,5 +184,13 @@
   "update.current": "Du bruker {{current}}.",
   "update.whatsNew": "Hva er nytt?",
   "update.howTo": "Slik oppdaterer du",
-  "update.folderHint": "Kjør dette i mappen med docker-compose.yml."
+  "update.folderHint": "Kjør dette i mappen med docker-compose.yml.",
+  "eq.title": "Equalizer",
+  "eq.of": "På {{name}}",
+  "eq.player": "Spiller",
+  "eq.on": "På",
+  "eq.preset": "Forhåndsinnstilling",
+  "eq.custom": "Egendefinert",
+  "eq.preGain": "Forforsterkning",
+  "eq.band": "{{freq}} Hz-bånd"
 }

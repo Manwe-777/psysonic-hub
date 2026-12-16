@@ -186,5 +186,13 @@
   "update.current": "Estás usando la {{current}}.",
   "update.whatsNew": "¿Qué hay de nuevo?",
   "update.howTo": "Cómo actualizar",
-  "update.folderHint": "Ejecútalo en la carpeta de tu docker-compose.yml."
+  "update.folderHint": "Ejecútalo en la carpeta de tu docker-compose.yml.",
+  "eq.title": "Ecualizador",
+  "eq.of": "En {{name}}",
+  "eq.player": "Reproductor",
+  "eq.on": "Activado",
+  "eq.preset": "Preajuste",
+  "eq.custom": "Personalizado",
+  "eq.preGain": "Preamplificación",
+  "eq.band": "Banda de {{freq}} Hz"
 }

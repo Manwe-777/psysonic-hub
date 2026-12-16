@@ -185,5 +185,13 @@
   "update.current": "Vous utilisez la {{current}}.",
   "update.whatsNew": "Quoi de neuf ?",
   "update.howTo": "Comment mettre à jour",
-  "update.folderHint": "À exécuter dans le dossier qui contient votre docker-compose.yml."
+  "update.folderHint": "À exécuter dans le dossier qui contient votre docker-compose.yml.",
+  "eq.title": "Égaliseur",
+  "eq.of": "Sur {{name}}",
+  "eq.player": "Lecteur",
+  "eq.on": "Activé",
+  "eq.preset": "Préréglage",
+  "eq.custom": "Personnalisé",
+  "eq.preGain": "Préamplification",
+  "eq.band": "Bande {{freq}} Hz"
 }
